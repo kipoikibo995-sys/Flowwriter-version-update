@@ -109,22 +109,22 @@ const PromoteView: React.FC<PromoteViewProps> = ({ strategy, metadata, model, se
           {currentJob && currentJob.isRunning && <LoadingOverlay message={currentJob.message} />}
           
           <div className="max-w-4xl mx-auto space-y-8">
-              <h2 className="font-serif text-4xl text-forest text-center mb-8">Viral Marketing Suite</h2>
+              <h2 className="font-serif text-4xl text-ink text-center mb-8">Viral Marketing Suite</h2>
               <div className="bg-white p-6 rounded-3xl shadow-paper grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <button onClick={() => handleGenerate('social')} disabled={!!currentJob} className="p-4 rounded-xl border-2 border-forest/10 hover:border-orange hover:bg-orange/5 transition-all text-left group">
+                  <button onClick={() => handleGenerate('social')} disabled={!!currentJob} className="p-4 rounded-xl border-2 border-ink/10 hover:border-brand hover:bg-brand/5 transition-all text-left group">
                       <i className="ph-bold ph-facebook-logo text-3xl text-blue-600 mb-2 group-hover:scale-110 transition-transform block"></i>
-                      <div className="font-bold text-forest">Social Posts</div>
-                      <div className="text-xs text-forest/50">Generate 5 viral posts</div>
+                      <div className="font-bold text-ink">Social Posts</div>
+                      <div className="text-xs text-ink/50">Generate 5 viral posts</div>
                   </button>
-                  <button onClick={() => handleGenerate('email')} disabled={!!currentJob} className="p-4 rounded-xl border-2 border-forest/10 hover:border-orange hover:bg-orange/5 transition-all text-left group">
+                  <button onClick={() => handleGenerate('email')} disabled={!!currentJob} className="p-4 rounded-xl border-2 border-ink/10 hover:border-brand hover:bg-brand/5 transition-all text-left group">
                       <i className="ph-bold ph-envelope text-3xl text-red-500 mb-2 group-hover:scale-110 transition-transform block"></i>
-                      <div className="font-bold text-forest">Email Swipes</div>
-                      <div className="text-xs text-forest/50">3 High-converting emails</div>
+                      <div className="font-bold text-ink">Email Swipes</div>
+                      <div className="text-xs text-ink/50">3 High-converting emails</div>
                   </button>
-                  <button onClick={() => handleGenerate('amazon')} disabled={!!currentJob} className="p-4 rounded-xl border-2 border-forest/10 hover:border-orange hover:bg-orange/5 transition-all text-left group">
-                      <i className="ph-bold ph-amazon-logo text-3xl text-orange mb-2 group-hover:scale-110 transition-transform block"></i>
-                      <div className="font-bold text-forest">KDP Description</div>
-                      <div className="text-xs text-forest/50">SEO optimized HTML</div>
+                  <button onClick={() => handleGenerate('amazon')} disabled={!!currentJob} className="p-4 rounded-xl border-2 border-ink/10 hover:border-brand hover:bg-brand/5 transition-all text-left group">
+                      <i className="ph-bold ph-amazon-logo text-3xl text-brand mb-2 group-hover:scale-110 transition-transform block"></i>
+                      <div className="font-bold text-ink">KDP Description</div>
+                      <div className="text-xs text-ink/50">SEO optimized HTML</div>
                   </button>
               </div>
               
@@ -138,11 +138,11 @@ const PromoteView: React.FC<PromoteViewProps> = ({ strategy, metadata, model, se
 
               {marketingData?.social && (
                   <div className="bg-white p-8 rounded-3xl shadow-paper animate-fade-in">
-                      <h3 className="font-bold text-forest uppercase tracking-widest text-sm mb-6 border-b pb-2">Social Media Posts</h3>
+                      <h3 className="font-bold text-ink uppercase tracking-widest text-sm mb-6 border-b pb-2">Social Media Posts</h3>
                       <div className="space-y-6">
                           {Array.isArray(marketingData.social) ? marketingData.social.map((post: string, i: number) => (
                               <div key={i} className="bg-gray-50 p-4 rounded-xl relative group">
-                                  <button onClick={() => copyToClipboard(post)} className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 bg-white p-2 rounded-lg shadow text-xs font-bold uppercase hover:text-orange transition-all">Copy</button>
+                                  <button onClick={() => copyToClipboard(post)} className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 bg-white p-2 rounded-lg shadow text-xs font-bold uppercase hover:text-brand transition-all">Copy</button>
                                   <p className="whitespace-pre-wrap text-sm text-gray-700">{post}</p>
                               </div>
                           )) : <p>{marketingData.social}</p>}
@@ -151,12 +151,12 @@ const PromoteView: React.FC<PromoteViewProps> = ({ strategy, metadata, model, se
               )}
               {marketingData?.email && (
                   <div className="bg-white p-8 rounded-3xl shadow-paper animate-fade-in">
-                      <h3 className="font-bold text-forest uppercase tracking-widest text-sm mb-6 border-b pb-2">Email Campaigns</h3>
+                      <h3 className="font-bold text-ink uppercase tracking-widest text-sm mb-6 border-b pb-2">Email Campaigns</h3>
                       <div className="space-y-6">
                           {Array.isArray(marketingData.email) ? marketingData.email.map((email: any, i: number) => (
                               <div key={i} className="bg-gray-50 p-6 rounded-xl border border-gray-100 relative group">
-                                  <button onClick={() => copyToClipboard(`Subject: ${email.subject}\n\n${email.body}`)} className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 bg-white p-2 rounded-lg shadow text-xs font-bold uppercase hover:text-orange transition-all">Copy All</button>
-                                  <div className="mb-2 font-bold text-forest"><span className="text-orange">Subject:</span> {email.subject}</div>
+                                  <button onClick={() => copyToClipboard(`Subject: ${email.subject}\n\n${email.body}`)} className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 bg-white p-2 rounded-lg shadow text-xs font-bold uppercase hover:text-brand transition-all">Copy All</button>
+                                  <div className="mb-2 font-bold text-ink"><span className="text-brand">Subject:</span> {email.subject}</div>
                                   <div className="whitespace-pre-wrap text-sm text-gray-600">{email.body}</div>
                               </div>
                           )) : <p>{JSON.stringify(marketingData.email)}</p>}
@@ -166,8 +166,8 @@ const PromoteView: React.FC<PromoteViewProps> = ({ strategy, metadata, model, se
               {marketingData?.amazon && (
                   <div className="bg-white p-8 rounded-3xl shadow-paper animate-fade-in">
                       <div className="flex justify-between items-center mb-6 border-b pb-2">
-                          <h3 className="font-bold text-forest uppercase tracking-widest text-sm">Amazon Description (HTML)</h3>
-                          <button onClick={() => copyToClipboard(marketingData.amazon)} className="bg-orange text-white px-3 py-1 rounded text-xs font-bold uppercase">Copy HTML</button>
+                          <h3 className="font-bold text-ink uppercase tracking-widest text-sm">Amazon Description (HTML)</h3>
+                          <button onClick={() => copyToClipboard(marketingData.amazon)} className="bg-brand text-white px-3 py-1 rounded text-xs font-bold uppercase">Copy HTML</button>
                       </div>
                       <div className="bg-gray-900 text-gray-300 p-4 rounded-xl font-mono text-xs overflow-x-auto mb-4">{marketingData.amazon}</div>
                       <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">

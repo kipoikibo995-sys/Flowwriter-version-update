@@ -480,33 +480,33 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
       <div className={`flex flex-col md:flex-row flex-1 min-h-0 w-full relative ${isZenMode ? 'fixed inset-0 z-[9999] bg-canvas' : ''}`}>
           {!isZenMode && (
               <div className="w-full md:w-64 bg-white border-r border-slate-100 flex flex-col h-1/4 md:h-full shrink-0 overflow-hidden z-30 relative">
-                  <div className="p-4 border-b border-slate-100 font-bold text-forest uppercase tracking-widest text-xs flex justify-between"><span>Contents</span></div>
+                  <div className="p-4 border-b border-slate-100 font-bold text-ink uppercase tracking-widest text-xs flex justify-between"><span>Contents</span></div>
                   <div className="flex-1 overflow-y-auto p-2 space-y-1">
-                      {safeFront.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${sameId(activeId, x.id) ? 'bg-forest text-white' : 'text-gray-500'}`}>{x.label}</button>)}
+                      {safeFront.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${sameId(activeId, x.id) ? 'bg-ink text-white' : 'text-gray-500'}`}>{x.label}</button>)}
                       <div className="border-t my-2"></div>
-                      {safeChapters.map((c,i) => <button key={c.id} onClick={()=>{handleBlur(); setActiveId(c.id);}} className={`w-full text-left px-3 py-2 text-sm font-serif truncate rounded ${sameId(activeId, c.id) ? 'bg-orange text-white' : 'text-forest'}`}>{c.title}</button>)}
+                      {safeChapters.map((c,i) => <button key={c.id} onClick={()=>{handleBlur(); setActiveId(c.id);}} className={`w-full text-left px-3 py-2 text-sm font-serif truncate rounded ${sameId(activeId, c.id) ? 'bg-brand text-white' : 'text-ink'}`}>{c.title}</button>)}
                       <div className="border-t my-2"></div>
-                      {safeBack.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${sameId(activeId, x.id) ? 'bg-forest text-white' : 'text-gray-500'}`}>{x.label}</button>)}
+                      {safeBack.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${sameId(activeId, x.id) ? 'bg-ink text-white' : 'text-gray-500'}`}>{x.label}</button>)}
                   </div>
                   
                   <div className="p-4 bg-gray-50 border-t border-slate-200 space-y-2">
-                      <label className="block text-[10px] font-bold uppercase tracking-widest text-forest/40">Export Options</label>
-                      <select value={selectedTheme} onChange={e => setSelectedTheme(e.target.value)} className="w-full p-2 bg-white rounded border border-gray-200 text-sm font-bold text-forest mb-1">
+                      <label className="block text-[10px] font-bold uppercase tracking-widest text-ink/40">Export Options</label>
+                      <select value={selectedTheme} onChange={e => setSelectedTheme(e.target.value)} className="w-full p-2 bg-white rounded border border-gray-200 text-sm font-bold text-ink mb-1">
                           {Object.entries(BOOK_THEMES).map(([key, val]) => <option key={key} value={key}>{val.name}</option>)}
                       </select>
 
-                      <label className="block text-[10px] font-bold uppercase tracking-widest text-forest/40 mt-2">Trim Size (KDP)</label>
-                      <select value={paperSize} onChange={e => setPaperSize(e.target.value as any)} className="w-full p-2 bg-white rounded border border-gray-200 text-sm font-bold text-forest mb-1">
+                      <label className="block text-[10px] font-bold uppercase tracking-widest text-ink/40 mt-2">Trim Size (KDP)</label>
+                      <select value={paperSize} onChange={e => setPaperSize(e.target.value as any)} className="w-full p-2 bg-white rounded border border-gray-200 text-sm font-bold text-ink mb-1">
                           {Object.entries(PAPER_SIZES).map(([key, val]) => <option key={key} value={key}>{val.name}</option>)}
                       </select>
                       
                       <div className="grid grid-cols-1 gap-2 mt-2">
-                          <button onClick={exportRealWord} disabled={isExporting} className="disabled:opacity-60 py-2 bg-blue-600 text-white border border-blue-700 rounded text-[10px] font-bold uppercase hover:bg-blue-500 transition-all flex items-center justify-center gap-2">
+                          <button onClick={exportRealWord} disabled={isExporting} className="disabled:opacity-60 py-2 bg-brand text-white border border-brand-hover rounded text-[10px] font-bold uppercase hover:bg-brand-hover transition-all flex items-center justify-center gap-2">
                               <i className="ph-bold ph-file-doc"></i> {isExporting ? 'Exporting...' : 'Export KDP Docx'}
                           </button>
                       </div>
 
-                      <button onClick={copyAllContent} className="w-full py-2 bg-orange/10 text-orange border border-orange/20 rounded text-[10px] font-bold uppercase hover:bg-orange hover:text-white transition-all">Copy Full Book</button>
+                      <button onClick={copyAllContent} className="w-full py-2 bg-brand/10 text-brand border border-brand/20 rounded text-[10px] font-bold uppercase hover:bg-brand hover:text-white transition-all">Copy Full Book</button>
                   </div>
               </div>
           )}
@@ -555,7 +555,7 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
                                     )}
 
                                     {type !== 'chapter' && (
-                                        <div className="bg-orange/5 border-l-4 border-orange p-4 mb-8 text-sm text-orange-800">
+                                        <div className="bg-brand/5 border-l-4 border-brand p-4 mb-8 text-sm text-ink">
                                             <strong>Note:</strong> This is a front/back matter section. Standard paragraph indentation rules do not apply here for maximum flexibility.
                                         </div>
                                     )}
@@ -565,17 +565,17 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
                             
                             <div className="flex justify-between items-center mt-6">
                                 {prevItem ? (
-                                    <button onClick={() => navigateTo(prevItem)} className="flex items-center gap-2 text-forest/60 hover:text-orange transition-colors font-bold text-sm uppercase tracking-widest">
+                                    <button onClick={() => navigateTo(prevItem)} className="flex items-center gap-2 text-ink/60 hover:text-brand transition-colors font-bold text-sm uppercase tracking-widest">
                                         <i className="ph-bold ph-arrow-left"></i> Previous
                                     </button>
                                 ) : <div></div>}
                                 
                                 {nextItem ? (
-                                    <button onClick={() => navigateTo(nextItem)} className="flex items-center gap-2 bg-forest/5 hover:bg-forest hover:text-white text-forest px-6 py-3 rounded-xl transition-all font-bold text-sm uppercase tracking-widest">
+                                    <button onClick={() => navigateTo(nextItem)} className="flex items-center gap-2 bg-ink/5 hover:bg-ink hover:text-white text-ink px-6 py-3 rounded-xl transition-all font-bold text-sm uppercase tracking-widest">
                                         Next: {'title' in nextItem ? nextItem.title : nextItem.label} <i className="ph-bold ph-arrow-right"></i>
                                     </button>
                                 ) : (
-                                    <button className="flex items-center gap-2 bg-orange text-white px-6 py-3 rounded-xl opacity-50 cursor-not-allowed font-bold text-sm uppercase tracking-widest">
+                                    <button className="flex items-center gap-2 bg-brand text-white px-6 py-3 rounded-xl opacity-50 cursor-not-allowed font-bold text-sm uppercase tracking-widest">
                                         End of Book
                                     </button>
                                 )}
@@ -596,8 +596,8 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
             />
 
              {!isZenMode && (
-                 <button onClick={handleAIWrite} disabled={isWriting} className={`fixed bottom-8 right-8 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all z-50 ${isWriting ? 'bg-orange animate-pulse cursor-wait' : 'bg-orange text-white hover:scale-110'}`}>
-                    {isWriting ? <i className="ph-bold ph-dots-three text-white text-xl"></i> : <i className="ph-fill ph-pen-nib"></i>}
+                 <button onClick={handleAIWrite} disabled={isWriting} className={`fixed bottom-8 right-8 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all z-50 ${isWriting ? 'bg-aqua text-ink animate-pulse cursor-wait' : 'bg-aqua text-ink text-xl ring-4 ring-white hover:scale-110'}`}>
+                    {isWriting ? <i className="ph-bold ph-dots-three text-ink text-xl"></i> : <i className="ph-fill ph-pen-nib"></i>}
                  </button>
              )}
           </div>

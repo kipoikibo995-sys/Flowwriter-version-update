@@ -92,7 +92,7 @@ const OnboardingTour: React.FC<OnboardingTourProps> = ({
 
           {/* Target Highlighter Box */}
           <div 
-              className="absolute border-4 border-orange rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] transition-all duration-500 ease-in-out box-content pointer-events-none"
+              className="absolute border-4 border-brand rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] transition-all duration-500 ease-in-out box-content pointer-events-none"
               style={{
                   top: targetRect.top - 4,
                   left: targetRect.left - 4,
@@ -123,19 +123,19 @@ const OnboardingTour: React.FC<OnboardingTourProps> = ({
 
               <div className="relative">
                   <div className="flex justify-between items-center mb-3">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-orange bg-orange/10 px-2 py-1 rounded">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-brand bg-brand/10 px-2 py-1 rounded">
                           Step {currentStepIndex + 1}/{steps.length}
                       </span>
                       <button onClick={onSkip} className="text-gray-400 hover:text-gray-600 text-xs font-bold uppercase">Skip</button>
                   </div>
                   
-                  <h3 className="font-serif text-xl text-forest font-bold mb-2">{step.title}</h3>
+                  <h3 className="font-serif text-xl text-ink font-bold mb-2">{step.title}</h3>
                   <p className="text-sm text-gray-600 leading-relaxed mb-6">{step.content}</p>
 
                   <div className="flex justify-end gap-2">
                       <button 
                           onClick={handleNext}
-                          className="px-6 py-2 bg-forest text-white rounded-xl font-bold uppercase text-xs hover:bg-orange transition-all shadow-lg flex items-center gap-2"
+                          className="px-6 py-2 bg-ink text-white rounded-xl font-bold uppercase text-xs hover:bg-brand transition-all shadow-lg flex items-center gap-2"
                       >
                           {currentStepIndex === steps.length - 1 ? 'Finish Tour' : 'Next Step'}
                           <i className="ph-bold ph-arrow-right"></i>

@@ -125,26 +125,26 @@ const StrategyView: React.FC<StrategyViewProps> = ({ strategy, setStrategy, stra
           
           {!strategyData ? (
               <div className="max-w-2xl mx-auto w-full mt-8">
-                  <h2 className="font-serif text-4xl text-forest mb-2 text-center">Strategic Blueprint</h2>
-                  <p className="text-center text-forest/60 font-sans text-sm tracking-widest uppercase mb-8">Define your path to bestseller</p>
+                  <h2 className="font-serif text-4xl text-ink mb-2 text-center">Strategic Blueprint</h2>
+                  <p className="text-center text-ink/60 font-sans text-sm tracking-widest uppercase mb-8">Define your path to bestseller</p>
                   
-                  <div className="bg-white p-8 rounded-[40px] shadow-paper border border-forest/5 space-y-6">
-                      <div className="bg-orange/5 p-4 rounded-2xl border border-orange/10">
-                          <label className="text-xs font-bold text-orange uppercase flex items-center gap-2 mb-2"><i className="ph-bold ph-lightning"></i> Instant Inspiration</label>
-                          <select id="tour-hot-niche" onChange={handleTemplateSelect} className="w-full p-3 bg-white rounded-xl border border-orange/20 text-sm text-forest font-medium outline-none focus:border-orange">
+                  <div className="bg-white p-8 rounded-[40px] shadow-paper border border-ink/5 space-y-6">
+                      <div className="bg-brand/5 p-4 rounded-2xl border border-brand/10">
+                          <label className="text-xs font-bold text-brand uppercase flex items-center gap-2 mb-2"><i className="ph-bold ph-lightning"></i> Instant Inspiration</label>
+                          <select id="tour-hot-niche" onChange={handleTemplateSelect} className="w-full p-3 bg-white rounded-xl border border-brand/20 text-sm text-ink font-medium outline-none focus:border-brand">
                               {HOT_NICHES.map((n, i) => <option key={i} value={i===0?'':i}>{n.label}</option>)}
                           </select>
                       </div>
 
                       <div id="tour-strategy-topic">
-                          <label className="text-xs font-bold text-forest/40 uppercase tracking-widest">Core Topic</label>
-                          <input value={strategy.topic} onChange={e => setStrategy({...strategy, topic: e.target.value})} className="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-orange/20 focus:bg-white outline-none rounded-xl mt-1 font-serif text-xl text-forest placeholder-gray-300 transition-all" placeholder="e.g. The Art of Modern Stoicism" />
+                          <label className="text-xs font-bold text-ink/40 uppercase tracking-widest">Core Topic</label>
+                          <input value={strategy.topic} onChange={e => setStrategy({...strategy, topic: e.target.value})} className="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-brand/20 focus:bg-white outline-none rounded-xl mt-1 font-serif text-xl text-ink placeholder-gray-300 transition-all" placeholder="e.g. The Art of Modern Stoicism" />
                       </div>
                       <div>
-                          <label className="text-xs font-bold text-forest/40 uppercase tracking-widest">Target Audience</label>
-                          <input value={strategy.audience} onChange={e => setStrategy({...strategy, audience: e.target.value})} className="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-orange/20 focus:bg-white outline-none rounded-xl mt-1 font-sans text-sm text-forest placeholder-gray-300 transition-all" placeholder="e.g. Overwhelmed executives seeking clarity" />
+                          <label className="text-xs font-bold text-ink/40 uppercase tracking-widest">Target Audience</label>
+                          <input value={strategy.audience} onChange={e => setStrategy({...strategy, audience: e.target.value})} className="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-brand/20 focus:bg-white outline-none rounded-xl mt-1 font-sans text-sm text-ink placeholder-gray-300 transition-all" placeholder="e.g. Overwhelmed executives seeking clarity" />
                       </div>
-                      <button id="tour-strategy-generate" onClick={handleAnalyze} disabled={!!currentJob} className="w-full py-4 bg-forest text-white rounded-xl font-bold uppercase tracking-widest hover:bg-orange transition-all shadow-lg hover:shadow-orange/20 disabled:opacity-50 mt-4">
+                      <button id="tour-strategy-generate" onClick={handleAnalyze} disabled={!!currentJob} className="w-full py-4 bg-ink text-white rounded-xl font-bold uppercase tracking-widest hover:bg-brand transition-all shadow-lg hover:shadow-brand/20 disabled:opacity-50 mt-4">
                           {currentJob ? 'Analyzing Market...' : 'Generate Blueprint'}
                       </button>
                   </div>
@@ -152,15 +152,15 @@ const StrategyView: React.FC<StrategyViewProps> = ({ strategy, setStrategy, stra
           ) : (
               <div className="max-w-5xl mx-auto w-full mb-10 space-y-6">
                   <div className="flex justify-between items-center border-b border-gray-100 pb-4">
-                      <h2 className="font-serif text-3xl text-forest">Market Analysis</h2>
-                      <button onClick={() => setStrategyData(null)} className="text-forest/60 hover:text-orange font-bold text-xs uppercase tracking-widest"><i className="ph-bold ph-arrow-left mr-1"></i> Refine Inputs</button>
+                      <h2 className="font-serif text-3xl text-ink">Market Analysis</h2>
+                      <button onClick={() => setStrategyData(null)} className="text-ink/60 hover:text-brand font-bold text-xs uppercase tracking-widest"><i className="ph-bold ph-arrow-left mr-1"></i> Refine Inputs</button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       {/* Left Column */}
                       <div className="md:col-span-1 space-y-6">
                           {/* Score Card */}
-                          <div className="bg-forest text-cream p-6 rounded-3xl shadow-lg text-center relative overflow-hidden">
+                          <div className="bg-ink text-aqua p-6 rounded-3xl shadow-lg text-center relative overflow-hidden">
                               <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full -mr-10 -mt-10"></div>
                               <h3 className="text-[10px] font-bold uppercase tracking-widest opacity-60 mb-2">Niche Viability</h3>
                               <div className="font-serif text-6xl mb-2">{strategyData.niche_score}<span className="text-2xl opacity-50">/10</span></div>
@@ -169,14 +169,14 @@ const StrategyView: React.FC<StrategyViewProps> = ({ strategy, setStrategy, stra
                           
                           {/* Persona Card */}
                           <div className="bg-white p-6 rounded-3xl shadow-paper border border-gray-100">
-                              <h4 className="font-serif text-lg text-forest mb-4 border-b pb-2">Reader Profile</h4>
+                              <h4 className="font-serif text-lg text-ink mb-4 border-b pb-2">Reader Profile</h4>
                               <div className="space-y-4">
                                   <div className="bg-red-50 p-4 rounded-xl">
                                       <strong className="text-[10px] font-bold uppercase tracking-widest text-red-400 block mb-1">Pain Points</strong>
                                       <p className="text-sm text-gray-700">{strategyData.reader_persona?.pain || strategyData.reader_persona?.pain_points}</p>
                                   </div>
-                                  <div className="bg-blue-50 p-4 rounded-xl">
-                                      <strong className="text-[10px] font-bold uppercase tracking-widest text-blue-400 block mb-1">Desires</strong>
+                                  <div className="bg-aqua-soft p-4 rounded-xl">
+                                      <strong className="text-[10px] font-bold uppercase tracking-widest text-brand block mb-1">Desires</strong>
                                       <p className="text-sm text-gray-700">{strategyData.reader_persona?.desire || strategyData.reader_persona?.desires}</p>
                                   </div>
                               </div>
@@ -187,12 +187,12 @@ const StrategyView: React.FC<StrategyViewProps> = ({ strategy, setStrategy, stra
                       <div className="md:col-span-2 space-y-6">
                           {/* Titles */}
                           <div className="bg-white p-6 rounded-3xl shadow-paper border border-gray-100">
-                              <h3 className="font-serif text-xl text-forest mb-4">Winning Titles</h3>
+                              <h3 className="font-serif text-xl text-ink mb-4">Winning Titles</h3>
                               <div className="space-y-2">
                                   {(strategyData.titles || strategyData.suggested_titles)?.map((t,i) => (
-                                      <div key={i} onClick={() => {setStrategy({...strategy, finalTitle: t}); addToast("Title Selected", "success")}} className={`p-4 rounded-xl border cursor-pointer transition-all flex items-center justify-between group ${strategy.finalTitle === t ? 'border-orange bg-orange/5' : 'border-gray-100 hover:border-orange/30 hover:bg-gray-50'}`}>
-                                          <span className={`font-serif text-lg ${strategy.finalTitle === t ? 'text-forest font-bold' : 'text-gray-500 group-hover:text-forest'}`}>{t}</span>
-                                          {strategy.finalTitle === t && <i className="ph-fill ph-check-circle text-orange text-xl"></i>}
+                                      <div key={i} onClick={() => {setStrategy({...strategy, finalTitle: t}); addToast("Title Selected", "success")}} className={`p-4 rounded-xl border cursor-pointer transition-all flex items-center justify-between group ${strategy.finalTitle === t ? 'border-brand bg-brand/5' : 'border-gray-100 hover:border-brand/30 hover:bg-gray-50'}`}>
+                                          <span className={`font-serif text-lg ${strategy.finalTitle === t ? 'text-ink font-bold' : 'text-gray-500 group-hover:text-ink'}`}>{t}</span>
+                                          {strategy.finalTitle === t && <i className="ph-fill ph-check-circle text-brand text-xl"></i>}
                                       </div>
                                   ))}
                               </div>
@@ -213,7 +213,7 @@ const StrategyView: React.FC<StrategyViewProps> = ({ strategy, setStrategy, stra
                                   <ul className="space-y-2">
                                       {strategyData.categories?.map((cat, i) => (
                                           <li key={i} className="text-sm text-gray-600 flex items-center gap-2">
-                                              <i className="ph-bold ph-folder text-orange/60"></i>
+                                              <i className="ph-bold ph-folder text-brand/60"></i>
                                               {cat}
                                           </li>
                                       ))}
@@ -224,14 +224,14 @@ const StrategyView: React.FC<StrategyViewProps> = ({ strategy, setStrategy, stra
                           {/* Description */}
                           <div className="bg-white p-6 rounded-3xl shadow-paper border border-gray-100">
                               <div className="flex justify-between items-center mb-4">
-                                  <h3 className="font-serif text-xl text-forest">Amazon Description</h3>
-                                  <button onClick={() => {navigator.clipboard.writeText(strategyData.description || strategyData.book_description || ''); addToast("HTML Copied", "success")}} className="px-3 py-1 rounded-lg bg-orange text-white text-xs font-bold uppercase hover:bg-orange-hover transition-all">Copy HTML</button>
+                                  <h3 className="font-serif text-xl text-ink">Amazon Description</h3>
+                                  <button onClick={() => {navigator.clipboard.writeText(strategyData.description || strategyData.book_description || ''); addToast("HTML Copied", "success")}} className="px-3 py-1 rounded-lg bg-brand text-white text-xs font-bold uppercase hover:bg-brand-hover transition-all">Copy HTML</button>
                               </div>
                               <div className="bg-gray-50 p-4 rounded-xl text-sm text-gray-600 overflow-auto max-h-60 leading-relaxed space-y-2 border border-gray-200" dangerouslySetInnerHTML={{__html: strategyData.description || strategyData.book_description || ''}}></div>
                           </div>
                           
                           <div className="flex justify-end pt-4 pb-8">
-                              <button onClick={() => setActiveTab('structure')} className="px-8 py-4 bg-forest text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-orange transition-all shadow-lg hover:shadow-orange/20 transform hover:-translate-y-1 flex items-center gap-2">
+                              <button onClick={() => setActiveTab('structure')} className="px-8 py-4 bg-ink text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-brand transition-all shadow-lg hover:shadow-brand/20 transform hover:-translate-y-1 flex items-center gap-2">
                                   Next: Structure <i className="ph-bold ph-arrow-right"></i>
                               </button>
                           </div>

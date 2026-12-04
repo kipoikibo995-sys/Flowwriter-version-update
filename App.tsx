@@ -40,13 +40,13 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
           <div className="w-20 h-20 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-3xl mb-2">
               <i className="ph-bold ph-warning-octagon"></i>
           </div>
-          <h2 className="font-serif text-3xl text-forest">Something went wrong.</h2>
+          <h2 className="font-serif text-3xl text-ink">Something went wrong.</h2>
           <p className="text-gray-500 max-w-md">The application encountered an unexpected error. Your saved work is stored in this browser and should still be there after a reload.</p>
           <div className="bg-white p-4 rounded-xl border border-red-100 text-red-500 text-xs font-mono max-w-lg overflow-auto max-h-32 text-left w-full">
               {this.state.errorInfo}
           </div>
           <div className="flex gap-4">
-              <button onClick={() => window.location.reload()} className="px-8 py-3 bg-forest text-white rounded-xl font-bold uppercase hover:bg-orange transition-all shadow-lg">
+              <button onClick={() => window.location.reload()} className="px-8 py-3 bg-ink text-white rounded-xl font-bold uppercase hover:bg-brand transition-all shadow-lg">
                 Reload Application
               </button>
               <button onClick={() => { if(window.confirm("Are you sure? This will delete ALL local projects.")) { clearAllLocalData().then(() => window.location.reload()); } }} className="px-8 py-3 bg-white border border-gray-300 text-gray-500 rounded-xl font-bold uppercase hover:bg-red-50 hover:text-red-500 transition-all">
@@ -218,8 +218,8 @@ const AppContent: React.FC = () => {
   if (!isDataLoaded && projectName) {
     return (
       <div className="flex items-center justify-center h-full w-full bg-canvas flex-col gap-4">
-        <div className="wf-loader-lg border-orange border-b-transparent"></div>
-        <div className="text-forest font-bold uppercase tracking-widest text-sm animate-pulse">Loading Database...</div>
+        <div className="wf-loader-lg border-brand border-b-transparent"></div>
+        <div className="text-ink font-bold uppercase tracking-widest text-sm animate-pulse">Loading Database...</div>
       </div>
     );
   }
@@ -242,15 +242,15 @@ const AppContent: React.FC = () => {
           {showCloseModal && (
               <div className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
                   <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center border-2 border-white/50 relative overflow-hidden">
-                      <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-orange to-forest"></div>
-                      <div className="w-20 h-20 bg-orange/10 rounded-full flex items-center justify-center mx-auto mb-6 text-orange text-3xl shadow-inner"><i className="ph-fill ph-floppy-disk"></i></div>
-                      <h3 className="font-serif text-3xl text-forest mb-3">Save Progress?</h3>
+                      <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-aqua to-brand"></div>
+                      <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-6 text-brand text-3xl shadow-inner"><i className="ph-fill ph-floppy-disk"></i></div>
+                      <h3 className="font-serif text-3xl text-ink mb-3">Save Progress?</h3>
                       <p className="text-gray-500 mb-8 leading-relaxed text-sm">You are about to close <strong>"{projectName}"</strong>.<br/>Do you want to download a backup file?</p>
                       <div className="space-y-3">
-                          <button onClick={() => confirmClose(true)} className="w-full py-4 bg-forest text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-orange transition-all shadow-lg flex items-center justify-center gap-3 group"><i className="ph-bold ph-download-simple group-hover:animate-bounce"></i> Save & Close</button>
+                          <button onClick={() => confirmClose(true)} className="w-full py-4 bg-ink text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-brand transition-all shadow-lg flex items-center justify-center gap-3 group"><i className="ph-bold ph-download-simple group-hover:animate-bounce"></i> Save & Close</button>
                           <button onClick={() => confirmClose(false)} className="w-full py-4 bg-white border-2 border-gray-100 text-gray-400 rounded-2xl font-bold uppercase tracking-widest hover:border-red-200 hover:text-red-500 hover:bg-red-50 transition-all">Don't Save</button>
                       </div>
-                      <button onClick={() => setShowCloseModal(false)} className="mt-6 text-xs font-bold text-gray-300 hover:text-forest uppercase tracking-widest transition-colors">Cancel</button>
+                      <button onClick={() => setShowCloseModal(false)} className="mt-6 text-xs font-bold text-gray-300 hover:text-ink uppercase tracking-widest transition-colors">Cancel</button>
                   </div>
               </div>
           )}

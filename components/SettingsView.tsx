@@ -120,25 +120,25 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
       <div className="flex-1 p-6 animate-fade-in overflow-y-auto pb-32">
           {/* FIX: Wrapper div with min-h-full handles vertical centering without clipping overflow */}
           <div className="min-h-full flex items-center justify-center">
-              <div className="w-full max-w-2xl bg-white p-10 rounded-[40px] shadow-paper border border-forest/5">
-                  <h2 className="font-serif text-4xl text-forest mb-2">Settings & Configuration</h2>
-                  <p className="text-forest/60 mb-8">Connect your engine and manage data.</p>
+              <div className="w-full max-w-2xl bg-white p-10 rounded-[40px] shadow-paper border border-ink/5">
+                  <h2 className="font-serif text-4xl text-ink mb-2">Settings & Configuration</h2>
+                  <p className="text-ink/60 mb-8">Connect your engine and manage data.</p>
                   
                   <div className="space-y-8">
 
                       {/* BOOK DETAILS */}
                       <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100">
-                          <label className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-forest mb-4">
-                              <i className="ph-bold ph-book-open text-orange"></i> Book Details
+                          <label className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-ink mb-4">
+                              <i className="ph-bold ph-book-open text-brand"></i> Book Details
                           </label>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               <div>
                                   <label htmlFor="wf-book-title" className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Book Title</label>
-                                  <input id="wf-book-title" value={titleInput} onChange={e => setTitleInput(e.target.value)} onBlur={commitDetails} onKeyDown={e => e.key === 'Enter' && commitDetails()} placeholder="Your book title" className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:border-orange outline-none text-sm text-forest transition-all" />
+                                  <input id="wf-book-title" value={titleInput} onChange={e => setTitleInput(e.target.value)} onBlur={commitDetails} onKeyDown={e => e.key === 'Enter' && commitDetails()} placeholder="Your book title" className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:border-brand outline-none text-sm text-ink transition-all" />
                               </div>
                               <div>
                                   <label htmlFor="wf-book-author" className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Author Name</label>
-                                  <input id="wf-book-author" value={authorInput} onChange={e => setAuthorInput(e.target.value)} onBlur={commitDetails} onKeyDown={e => e.key === 'Enter' && commitDetails()} placeholder="Name printed on the book" className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:border-orange outline-none text-sm text-forest transition-all" />
+                                  <input id="wf-book-author" value={authorInput} onChange={e => setAuthorInput(e.target.value)} onBlur={commitDetails} onKeyDown={e => e.key === 'Enter' && commitDetails()} placeholder="Name printed on the book" className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:border-brand outline-none text-sm text-ink transition-all" />
                               </div>
                           </div>
                           <p className="text-[10px] text-gray-500 mt-2">Used on the title page, copyright page, page headers and in AI prompts.</p>
@@ -148,8 +148,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                       <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100">
                           
                           <div className="flex justify-between items-center mb-4">
-                              <label className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-forest">
-                                  <i className="ph-bold ph-lightning text-orange"></i> AI Setup
+                              <label className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-ink">
+                                  <i className="ph-bold ph-lightning text-brand"></i> AI Setup
                               </label>
                           </div>
 
@@ -164,18 +164,18 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                                               value={apiKeyInput}
                                               onChange={(e) => setApiKeyInput(e.target.value)}
                                               placeholder="Enter your Gemini API Key (AIza...)"
-                                              className="w-full pl-4 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-orange outline-none text-sm font-mono text-forest transition-all"
+                                              className="w-full pl-4 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-brand outline-none text-sm font-mono text-ink transition-all"
                                           />
                                           <button 
                                               onClick={() => setShowApiKey(!showApiKey)}
-                                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-forest"
+                                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-ink"
                                           >
                                               <i className={`ph-bold ${showApiKey ? 'ph-eye-slash' : 'ph-eye'}`}></i>
                                           </button>
                                       </div>
                                       <button 
                                           onClick={saveApiKey}
-                                          className="px-6 py-3 bg-forest text-white rounded-xl font-bold uppercase text-xs hover:bg-orange transition-all shadow-sm whitespace-nowrap"
+                                          className="px-6 py-3 bg-ink text-white rounded-xl font-bold uppercase text-xs hover:bg-brand transition-all shadow-sm whitespace-nowrap"
                                       >
                                           Save
                                       </button>
@@ -186,7 +186,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                                           <i className="ph-bold ph-lock-key text-gray-400"></i>
                                           Your key is stored locally in your browser and used only for communicating with Google services.
                                       </div>
-                                      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="flex items-center gap-1 text-orange hover:underline font-bold">
+                                      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="flex items-center gap-1 text-brand hover:underline font-bold">
                                           How to get your Key <i className="ph-bold ph-arrow-square-out"></i>
                                       </a>
                                   </div>
@@ -195,7 +195,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                               {/* Model */}
                               <div className="bg-white p-4 rounded-2xl border border-gray-200">
                                   <label htmlFor="wf-model" className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">AI Model</label>
-                                  <input id="wf-model" list="wf-model-list" value={modelInput} onChange={e => setModelInput(e.target.value)} onBlur={commitModel} onKeyDown={e => e.key === 'Enter' && commitModel()} placeholder={DEFAULT_MODEL} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-orange outline-none text-sm font-mono text-forest transition-all" />
+                                  <input id="wf-model" list="wf-model-list" value={modelInput} onChange={e => setModelInput(e.target.value)} onBlur={commitModel} onKeyDown={e => e.key === 'Enter' && commitModel()} placeholder={DEFAULT_MODEL} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-brand outline-none text-sm font-mono text-ink transition-all" />
                                   <datalist id="wf-model-list">{MODEL_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
                                   <p className="text-[10px] text-gray-500 mt-2">Pick a suggestion or type any Gemini model id your key can use, then press Test Connection.</p>
                               </div>
@@ -206,7 +206,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                                  <button 
                                       onClick={testConnection} 
                                       disabled={isTesting}
-                                      className={`px-4 py-2 rounded-xl font-bold text-xs uppercase transition-all flex items-center gap-2 ${testStatus === 'success' ? 'bg-success text-white' : testStatus === 'error' ? 'bg-error text-white' : 'bg-forest text-white hover:bg-orange'}`}
+                                      className={`px-4 py-2 rounded-xl font-bold text-xs uppercase transition-all flex items-center gap-2 ${testStatus === 'success' ? 'bg-success text-white' : testStatus === 'error' ? 'bg-error text-white' : 'bg-ink text-white hover:bg-brand'}`}
                                   >
                                       {isTesting ? <i className="ph-bold ph-spinner animate-spin"></i> : testStatus === 'success' ? <i className="ph-bold ph-check"></i> : testStatus === 'error' ? <i className="ph-bold ph-warning"></i> : <i className="ph-bold ph-lightning"></i>}
                                       {isTesting ? 'Testing...' : testStatus === 'success' ? 'Connected' : testStatus === 'error' ? 'Failed' : 'Test Connection'}
@@ -216,21 +216,21 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                       </div>
 
                       <div className="border-t border-gray-100 pt-6">
-                          <h3 className="font-serif text-xl text-forest mb-4 flex items-center gap-2">
+                          <h3 className="font-serif text-xl text-ink mb-4 flex items-center gap-2">
                               <i className="ph-bold ph-floppy-disk text-gray-400"></i> Backup & Restore
                           </h3>
                           
                           {/* Last Backup Info */}
-                          <div className="bg-blue-50 p-4 rounded-xl mb-4 flex items-center justify-between">
+                          <div className="bg-aqua-soft p-4 rounded-xl mb-4 flex items-center justify-between">
                               <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-500">
+                                  <div className="w-10 h-10 rounded-full bg-aqua/50 flex items-center justify-center text-brand">
                                       <i className="ph-bold ph-shield-check text-xl"></i>
                                   </div>
                                   <div>
-                                      <div className="text-[10px] font-bold uppercase text-blue-800 tracking-wider mb-0.5">
+                                      <div className="text-[10px] font-bold uppercase text-ink tracking-wider mb-0.5">
                                           Data Protection
                                       </div>
-                                      <div className="text-xs text-blue-600/80 font-medium">
+                                      <div className="text-xs text-ink/70 font-medium">
                                           {lastBackup ? `Last Backup: ${lastBackup}` : 'No backup created yet'}
                                       </div>
                                   </div>
@@ -238,11 +238,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                           </div>
 
                           <div className="grid grid-cols-2 gap-4">
-                              <button onClick={handleBackupWrapper} className="py-4 bg-white border-2 border-forest/10 text-forest rounded-2xl font-bold text-sm uppercase hover:bg-forest hover:text-white transition-all shadow-sm flex flex-col items-center justify-center gap-2 group">
+                              <button onClick={handleBackupWrapper} className="py-4 bg-white border-2 border-ink/10 text-ink rounded-2xl font-bold text-sm uppercase hover:bg-ink hover:text-white transition-all shadow-sm flex flex-col items-center justify-center gap-2 group">
                                   <i className="ph-bold ph-download-simple text-xl group-hover:animate-bounce"></i> Save Backup
                               </button>
                               <div className="relative">
-                                  <button onClick={() => fileRef.current?.click()} className="w-full h-full py-4 bg-white border-2 border-forest/10 text-forest rounded-2xl font-bold text-sm uppercase hover:bg-forest hover:text-white transition-all shadow-sm flex flex-col items-center justify-center gap-2">
+                                  <button onClick={() => fileRef.current?.click()} className="w-full h-full py-4 bg-white border-2 border-ink/10 text-ink rounded-2xl font-bold text-sm uppercase hover:bg-ink hover:text-white transition-all shadow-sm flex flex-col items-center justify-center gap-2">
                                       <i className="ph-bold ph-upload-simple text-xl"></i> Restore Backup
                                   </button>
                                   <input type="file" ref={fileRef} className="hidden" accept=".json" onChange={handleRestore} />

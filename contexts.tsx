@@ -15,8 +15,8 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       <ToastContext.Provider value={{ addToast }}>{children}
           <div className="absolute top-6 right-6 z-[2147483647] flex flex-col gap-3 pointer-events-none toast-container">
               {toasts.map(t => (
-                  <div key={t.id} className={`pointer-events-auto animate-fade-in text-white px-6 py-3 rounded-xl shadow-paper flex items-center gap-3 text-sm font-medium border-l-4 ${t.type === 'success' ? 'bg-forest border-success' : t.type === 'error' ? 'bg-forest border-error' : 'bg-forest border-orange'}`}>
-                      <i className={`ph-bold text-lg ${t.type === 'success' ? 'ph-check-circle text-success' : t.type === 'error' ? 'ph-warning-circle text-error' : 'ph-info text-orange'}`}></i> {t.message}
+                  <div key={t.id} className={`pointer-events-auto animate-fade-in text-white px-6 py-3 rounded-xl shadow-paper flex items-center gap-3 text-sm font-medium border-l-4 ${t.type === 'success' ? 'bg-ink border-success' : t.type === 'error' ? 'bg-ink border-error' : 'bg-ink border-brand'}`}>
+                      <i className={`ph-bold text-lg ${t.type === 'success' ? 'ph-check-circle text-success' : t.type === 'error' ? 'ph-warning-circle text-error' : 'ph-info text-brand'}`}></i> {t.message}
                   </div>
               ))}
           </div>
@@ -72,12 +72,12 @@ export const AlertProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                         </button>
 
                         {/* Header */}
-                        <div className={`p-6 border-b border-gray-100 flex items-center gap-4 ${alert.type === 'error' ? 'bg-red-50' : alert.type === 'warning' ? 'bg-orange/10' : 'bg-blue-50'}`}>
-                            <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${alert.type === 'error' ? 'bg-red-100 text-red-500' : alert.type === 'warning' ? 'bg-orange/20 text-orange' : 'bg-blue-100 text-blue-500'}`}>
+                        <div className={`p-6 border-b border-gray-100 flex items-center gap-4 ${alert.type === 'error' ? 'bg-red-50' : alert.type === 'warning' ? 'bg-brand/10' : 'bg-aqua-soft'}`}>
+                            <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${alert.type === 'error' ? 'bg-red-100 text-red-500' : alert.type === 'warning' ? 'bg-brand/20 text-brand' : 'bg-aqua/50 text-brand'}`}>
                                 <i className={`ph-bold text-2xl ${alert.type === 'error' ? 'ph-warning-octagon' : alert.type === 'warning' ? 'ph-warning' : 'ph-info'}`}></i>
                             </div>
                             <div className="pr-6">
-                                <h3 className={`font-serif text-xl font-bold ${alert.type === 'error' ? 'text-red-800' : alert.type === 'warning' ? 'text-orange-900' : 'text-blue-800'}`}>{alert.title}</h3>
+                                <h3 className={`font-serif text-xl font-bold ${alert.type === 'error' ? 'text-red-800' : alert.type === 'warning' ? 'text-ink' : 'text-ink'}`}>{alert.title}</h3>
                             </div>
                         </div>
                         
@@ -95,7 +95,7 @@ export const AlertProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                                         onClick={() => { action.onClick(); closeAlert(); }}
                                         className={`px-5 py-2.5 rounded-xl font-bold uppercase text-xs tracking-wide transition-all ${
                                             action.primary 
-                                                ? (alert.type === 'error' ? 'bg-red-500 text-white hover:bg-red-600' : 'bg-forest text-white hover:bg-orange') 
+                                                ? (alert.type === 'error' ? 'bg-red-500 text-white hover:bg-red-600' : 'bg-ink text-white hover:bg-brand') 
                                                 : 'bg-white border border-gray-300 text-gray-500 hover:bg-gray-100'
                                         }`}
                                     >

@@ -195,7 +195,7 @@ Make it more compelling and detailed, and do not overlap with the other chapters
           <div className="max-w-4xl mx-auto">
               <div className="flex justify-between items-end mb-8">
                   <div className="text-center md:text-left">
-                      <h2 className="font-serif text-4xl text-forest">Chapter Outline</h2>
+                      <h2 className="font-serif text-4xl text-ink">Chapter Outline</h2>
                       {currentPlan.id !== 'premium' && (
                           <p className="text-xs font-bold text-gray-400 mt-2 uppercase tracking-widest">
                               {chapters.length} / {maxChaptersLimit} Chapters Used
@@ -203,23 +203,23 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                       )}
                   </div>
                   <div className="flex gap-2">
-                       <button onClick={expandAll} className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-500 hover:text-orange hover:border-orange transition-all">Expand All</button>
-                       <button onClick={collapseAll} className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-500 hover:text-orange hover:border-orange transition-all">Collapse All</button>
+                       <button onClick={expandAll} className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-500 hover:text-brand hover:border-brand transition-all">Expand All</button>
+                       <button onClick={collapseAll} className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-500 hover:text-brand hover:border-brand transition-all">Collapse All</button>
                   </div>
               </div>
               
               {chapters.length === 0 ? (
                   <div className="text-center bg-white p-12 rounded-3xl shadow-paper">
-                      <div className="w-20 h-20 bg-orange/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                          <i className="ph-fill ph-magic-wand text-3xl text-orange"></i>
+                      <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                          <i className="ph-fill ph-magic-wand text-3xl text-brand"></i>
                       </div>
-                      <p className="text-forest mb-6 font-serif text-lg">Let AI structure your book for you.</p>
+                      <p className="text-ink mb-6 font-serif text-lg">Let AI structure your book for you.</p>
                       
                       {/* CHAPTER SELECTION SLIDER */}
                       <div className="max-w-xs mx-auto mb-8 bg-gray-50 p-6 rounded-2xl border border-gray-100">
                           <label className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 block flex justify-between">
                               <span>Target Chapters</span>
-                              <span className="text-orange text-lg">{targetChapterCount}</span>
+                              <span className="text-brand text-lg">{targetChapterCount}</span>
                           </label>
                           <input 
                               type="range" 
@@ -227,7 +227,7 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                               max={maxChaptersLimit} 
                               value={targetChapterCount} 
                               onChange={(e) => setTargetChapterCount(Number(e.target.value))}
-                              className="w-full accent-orange cursor-pointer h-2 bg-gray-200 rounded-lg appearance-none"
+                              className="w-full accent-brand cursor-pointer h-2 bg-gray-200 rounded-lg appearance-none"
                           />
                           <div className="flex justify-between text-[10px] text-gray-400 font-bold uppercase mt-2">
                               <span>3 Min</span>
@@ -235,11 +235,11 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                           </div>
                       </div>
 
-                      <button onClick={handleGenerate} disabled={!!outlineJob} className="px-8 py-4 bg-forest text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-orange transition-all shadow-lg hover:shadow-orange/20 transform hover:-translate-y-1">
+                      <button onClick={handleGenerate} disabled={!!outlineJob} className="px-8 py-4 bg-ink text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-brand transition-all shadow-lg hover:shadow-brand/20 transform hover:-translate-y-1">
                           {outlineJob ? 'Structuring...' : `Generate ${targetChapterCount} Chapters`}
                       </button>
                       <div className="mt-4">
-                          <button onClick={handleAddChapter} disabled={!!outlineJob} className="text-xs font-bold uppercase tracking-widest text-gray-400 hover:text-orange transition-colors">
+                          <button onClick={handleAddChapter} disabled={!!outlineJob} className="text-xs font-bold uppercase tracking-widest text-gray-400 hover:text-brand transition-colors">
                               <i className="ph-bold ph-plus mr-1"></i> Or add a chapter manually
                           </button>
                       </div>
@@ -250,16 +250,16 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                       {chapters.map((c, i) => {
                           const isExpanded = expandedIds.includes(c.id);
                           return (
-                              <div key={c.id} className={`bg-white rounded-2xl border transition-all duration-300 ${isExpanded ? 'border-orange shadow-lg ring-1 ring-orange/20' : 'border-gray-100 shadow-sm hover:border-orange/30'}`}>
+                              <div key={c.id} className={`bg-white rounded-2xl border transition-all duration-300 ${isExpanded ? 'border-brand shadow-lg ring-1 ring-brand/20' : 'border-gray-100 shadow-sm hover:border-brand/30'}`}>
                                   <div 
                                       onClick={() => toggleExpand(c.id)}
                                       className="p-4 flex items-center gap-4 cursor-pointer group select-none"
                                   >
-                                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-serif font-bold shrink-0 transition-colors ${isExpanded ? 'bg-orange text-white' : 'bg-forest/5 text-forest group-hover:bg-orange/10'}`}>
+                                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-serif font-bold shrink-0 transition-colors ${isExpanded ? 'bg-brand text-white' : 'bg-ink/5 text-ink group-hover:bg-brand/10'}`}>
                                           {i + 1}
                                       </div>
                                       <div className="flex-1 min-w-0">
-                                          <div className={`font-serif text-lg truncate ${c.title ? 'text-forest' : 'text-gray-300 italic'}`}>
+                                          <div className={`font-serif text-lg truncate ${c.title ? 'text-ink' : 'text-gray-300 italic'}`}>
                                               {c.title || "Untitled Chapter"}
                                           </div>
                                           {!isExpanded && c.summary && (
@@ -268,8 +268,8 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                                       </div>
                                       
                                       <div className="flex items-center gap-2">
-                                          <button onClick={(e) => { e.stopPropagation(); handleJumpToWrite(c.id); }} className="w-8 h-8 rounded-full bg-forest/5 text-forest hover:bg-forest hover:text-white flex items-center justify-center transition-all opacity-0 group-hover:opacity-100" title="Jump to Write"><i className="ph-bold ph-pen-nib text-xs"></i></button>
-                                          <i className={`ph-bold ph-caret-down text-gray-300 transition-transform duration-300 ${isExpanded ? 'rotate-180 text-orange' : 'group-hover:text-orange/50'}`}></i>
+                                          <button onClick={(e) => { e.stopPropagation(); handleJumpToWrite(c.id); }} className="w-8 h-8 rounded-full bg-ink/5 text-ink hover:bg-ink hover:text-white flex items-center justify-center transition-all opacity-0 group-hover:opacity-100" title="Jump to Write"><i className="ph-bold ph-pen-nib text-xs"></i></button>
+                                          <i className={`ph-bold ph-caret-down text-gray-300 transition-transform duration-300 ${isExpanded ? 'rotate-180 text-brand' : 'group-hover:text-brand/50'}`}></i>
                                       </div>
                                   </div>
 
@@ -277,8 +277,8 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                                       <div className="overflow-hidden">
                                           <div className="pt-4 border-t border-gray-50 flex gap-4 items-start">
                                               <div className="flex flex-col gap-2 mt-2 pt-1">
-                                                  <button onClick={(e) => { e.stopPropagation(); moveChapter(i, -1); }} disabled={i === 0} className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-forest hover:text-white disabled:opacity-20 flex items-center justify-center transition-colors" title="Move Up"><i className="ph-bold ph-arrow-up text-xs"></i></button>
-                                                  <button onClick={(e) => { e.stopPropagation(); moveChapter(i, 1); }} disabled={i === chapters.length - 1} className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-forest hover:text-white disabled:opacity-20 flex items-center justify-center transition-colors" title="Move Down"><i className="ph-bold ph-arrow-down text-xs"></i></button>
+                                                  <button onClick={(e) => { e.stopPropagation(); moveChapter(i, -1); }} disabled={i === 0} className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-ink hover:text-white disabled:opacity-20 flex items-center justify-center transition-colors" title="Move Up"><i className="ph-bold ph-arrow-up text-xs"></i></button>
+                                                  <button onClick={(e) => { e.stopPropagation(); moveChapter(i, 1); }} disabled={i === chapters.length - 1} className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-ink hover:text-white disabled:opacity-20 flex items-center justify-center transition-colors" title="Move Down"><i className="ph-bold ph-arrow-down text-xs"></i></button>
                                               </div>
 
                                               <div className="flex-1 space-y-4">
@@ -287,7 +287,7 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                                                       <input 
                                                           value={c.title} 
                                                           onChange={(e) => { const n = [...chapters]; n[i].title = e.target.value; setChapters(n); }} 
-                                                          className="font-serif text-xl text-forest w-full bg-transparent border-b border-gray-200 focus:border-orange outline-none py-1 transition-colors" 
+                                                          className="font-serif text-xl text-ink w-full bg-transparent border-b border-gray-200 focus:border-brand outline-none py-1 transition-colors" 
                                                           placeholder="Chapter Title" 
                                                           autoFocus={isExpanded && !c.title}
                                                       />
@@ -297,7 +297,7 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                                                       <textarea 
                                                           value={c.summary} 
                                                           onChange={(e) => { const n = [...chapters]; n[i].summary = e.target.value; setChapters(n); }} 
-                                                          className="w-full p-4 bg-gray-50 rounded-xl text-sm text-gray-600 leading-relaxed outline-none border border-transparent focus:bg-white focus:border-orange focus:shadow-sm transition-all resize-y" 
+                                                          className="w-full p-4 bg-gray-50 rounded-xl text-sm text-gray-600 leading-relaxed outline-none border border-transparent focus:bg-white focus:border-brand focus:shadow-sm transition-all resize-y" 
                                                           rows={4} 
                                                           placeholder="Describe what happens in this chapter..." 
                                                       />
@@ -308,7 +308,7 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                                                   <button 
                                                       onClick={(e) => { e.stopPropagation(); handleRegenerateChapter(c.id, i); }} 
                                                       disabled={regeneratingChapterId === c.id} 
-                                                      className="w-10 h-10 rounded-xl bg-orange/10 text-orange hover:bg-orange hover:text-white flex items-center justify-center transition-all shadow-sm" 
+                                                      className="w-10 h-10 rounded-xl bg-brand/10 text-brand hover:bg-brand hover:text-white flex items-center justify-center transition-all shadow-sm" 
                                                       title="Regenerate with AI"
                                                   >
                                                       {regeneratingChapterId === c.id ? <i className="ph-bold ph-spinner animate-spin"></i> : <i className="ph-bold ph-magic-wand"></i>}
@@ -331,12 +331,12 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                       })}
                       
                       <div className="pt-6 flex flex-col gap-4">
-                          <button onClick={handleAddChapter} className="w-full py-4 border-2 border-dashed border-gray-200 rounded-2xl text-gray-400 font-bold uppercase tracking-widest hover:border-orange hover:text-orange hover:bg-orange/5 transition-all">
+                          <button onClick={handleAddChapter} className="w-full py-4 border-2 border-dashed border-gray-200 rounded-2xl text-gray-400 font-bold uppercase tracking-widest hover:border-brand hover:text-brand hover:bg-brand/5 transition-all">
                               <i className="ph-bold ph-plus mr-2"></i> Add New Chapter
                           </button>
                           <div className="flex justify-between items-center">
                               <button onClick={() => { if(confirm('Clear all chapters?')) setChapters([]); }} className="text-red-400 text-xs font-bold uppercase hover:text-red-600 px-4 py-2 rounded hover:bg-red-50 transition-all">Clear All</button>
-                              <button onClick={() => setActiveTab('write')} className="px-8 py-4 bg-forest text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-orange transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-3">
+                              <button onClick={() => setActiveTab('write')} className="px-8 py-4 bg-ink text-white rounded-2xl font-bold uppercase tracking-widest hover:bg-brand transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-3">
                                   Start Writing <i className="ph-fill ph-pen-nib"></i>
                               </button>
                           </div>

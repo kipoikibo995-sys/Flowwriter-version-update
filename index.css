@@ -12,8 +12,8 @@
 
         #writeflow-portal-container {
             font-family: 'Archivo', sans-serif;
-            color: #0F2922;
-            background-color: #F0F2F5;
+            color: #0D3B40;
+            background-color: #EEF7F7;
             position: fixed !important; 
             top: 0; 
             left: 0; 
@@ -40,7 +40,7 @@
         #writeflow-portal-container button { cursor: pointer; }
         #writeflow-portal-container ::-webkit-scrollbar { width: 8px; }
         #writeflow-portal-container ::-webkit-scrollbar-track { background: transparent; }
-        #writeflow-portal-container ::-webkit-scrollbar-thumb { background: #E0C9A6; border-radius: 4px; }
+        #writeflow-portal-container ::-webkit-scrollbar-thumb { background: #86CFD0; border-radius: 4px; }
 
         /* --- EDITOR CORE - FLUID DOCUMENT FORMATTING --- */
         .wf-editor-content {
@@ -145,7 +145,7 @@
         }
 
         .wf-editor-content blockquote { 
-            border-left: 4px solid #C75D2C; 
+            border-left: 4px solid #17797F; 
             padding-left: 1em; 
             margin: 1.5em 2em; 
             font-style: italic; 
@@ -164,12 +164,12 @@
 
         /* Blobs & Animations */
         .wf-blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.4; z-index: 0; pointer-events: none; }
-        .wf-blob-1 { top: -50px; left: -50px; width: 300px; height: 300px; background: #E0C9A6; }
-        .wf-blob-2 { bottom: -50px; right: -50px; width: 250px; height: 250px; background: #C75D2C; opacity: 0.15; }
+        .wf-blob-1 { top: -50px; left: -50px; width: 300px; height: 300px; background: #86CFD0; }
+        .wf-blob-2 { bottom: -50px; right: -50px; width: 250px; height: 250px; background: #86CFD0; opacity: 0.35; }
         .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
         .wf-loader { width: 16px; height: 16px; border: 2px solid #FFF; border-bottom-color: transparent; border-radius: 50%; display: inline-block; animation: rotation 1s linear infinite; }
-        .wf-loader-lg { width: 48px; height: 48px; border: 4px solid #0F2922; border-bottom-color: transparent; border-radius: 50%; display: inline-block; animation: rotation 1s linear infinite; }
+        .wf-loader-lg { width: 48px; height: 48px; border: 4px solid #0D3B40; border-bottom-color: transparent; border-radius: 50%; display: inline-block; animation: rotation 1s linear infinite; }
         @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         /* --- CSS CHO NATIVE PRINT (VECTOR PDF) --- */
@@ -212,3 +212,5 @@
 /* Hide scrollbars on horizontally scrolling toolbars */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+#writeflow-portal-container ::selection { background: #86CFD0; color: #0D3B40; }

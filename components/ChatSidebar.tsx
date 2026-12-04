@@ -107,11 +107,11 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, currentConte
             {/* Header */}
             <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0 h-16 w-full">
                 <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-orange/10 flex items-center justify-center text-orange">
+                    <div className="w-8 h-8 rounded-full bg-brand/10 flex items-center justify-center text-brand">
                         <i className="ph-bold ph-chats"></i>
                     </div>
                     <div className="overflow-hidden">
-                        <h3 className="font-serif font-bold text-forest whitespace-nowrap">AI Companion</h3>
+                        <h3 className="font-serif font-bold text-ink whitespace-nowrap">AI Companion</h3>
                         <p className="text-[10px] text-gray-400 uppercase tracking-wider whitespace-nowrap">Context Aware</p>
                     </div>
                 </div>
@@ -119,7 +119,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, currentConte
                     <button onClick={handleClear} className="text-gray-400 hover:text-red-500 p-2 rounded-lg hover:bg-red-50 transition-colors" title="Clear Chat">
                         <i className="ph-bold ph-trash"></i>
                     </button>
-                    <button onClick={onClose} className="text-gray-400 hover:text-forest p-2 rounded-lg hover:bg-gray-200 transition-colors">
+                    <button onClick={onClose} className="text-gray-400 hover:text-ink p-2 rounded-lg hover:bg-gray-200 transition-colors">
                         <i className="ph-bold ph-x"></i>
                     </button>
                 </div>
@@ -129,9 +129,9 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, currentConte
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 w-full md:w-96">
                 {messages.map((msg, idx) => (
                     <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[85%] rounded-2xl p-4 text-sm leading-relaxed shadow-sm relative group ${msg.role === 'user' ? 'bg-forest text-white rounded-br-none' : 'bg-white text-gray-700 border border-gray-100 rounded-bl-none'}`}>
+                        <div className={`max-w-[85%] rounded-2xl p-4 text-sm leading-relaxed shadow-sm relative group ${msg.role === 'user' ? 'bg-ink text-white rounded-br-none' : 'bg-white text-gray-700 border border-gray-100 rounded-bl-none'}`}>
                             {msg.role === 'model' && (
-                                <div className="absolute -top-3 -left-2 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center text-orange text-xs shadow-sm">
+                                <div className="absolute -top-3 -left-2 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center text-brand text-xs shadow-sm">
                                     <i className="ph-bold ph-robot"></i>
                                 </div>
                             )}
@@ -141,7 +141,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, currentConte
                                 <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end">
                                     <button 
                                         onClick={() => onInsert(msg.text)} 
-                                        className="text-[10px] font-bold uppercase tracking-wider text-orange hover:bg-orange/10 px-2 py-1 rounded transition-colors flex items-center gap-1"
+                                        className="text-[10px] font-bold uppercase tracking-wider text-brand hover:bg-brand/10 px-2 py-1 rounded transition-colors flex items-center gap-1"
                                     >
                                         <i className="ph-bold ph-arrow-left"></i> Insert
                                     </button>
@@ -153,9 +153,9 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, currentConte
                 {isLoading && (
                     <div className="flex justify-start">
                         <div className="bg-white px-4 py-3 rounded-2xl rounded-bl-none border border-gray-100 shadow-sm flex items-center gap-2">
-                            <div className="w-2 h-2 bg-orange rounded-full animate-bounce"></div>
-                            <div className="w-2 h-2 bg-orange rounded-full animate-bounce delay-75"></div>
-                            <div className="w-2 h-2 bg-orange rounded-full animate-bounce delay-150"></div>
+                            <div className="w-2 h-2 bg-brand rounded-full animate-bounce"></div>
+                            <div className="w-2 h-2 bg-brand rounded-full animate-bounce delay-75"></div>
+                            <div className="w-2 h-2 bg-brand rounded-full animate-bounce delay-150"></div>
                         </div>
                     </div>
                 )}
@@ -175,13 +175,13 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, currentConte
                             }
                         }}
                         placeholder="Ask about your chapter..." 
-                        className="w-full pl-4 pr-12 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:border-orange outline-none text-sm resize-none max-h-32 min-h-[46px]"
+                        className="w-full pl-4 pr-12 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:border-brand outline-none text-sm resize-none max-h-32 min-h-[46px]"
                         rows={1}
                     />
                     <button 
                         onClick={handleSend}
                         disabled={isLoading || !input.trim()}
-                        className="absolute right-2 bottom-2 w-8 h-8 bg-orange text-white rounded-lg flex items-center justify-center hover:bg-orange-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md"
+                        className="absolute right-2 bottom-2 w-8 h-8 bg-brand text-white rounded-lg flex items-center justify-center hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md"
                     >
                         <i className="ph-bold ph-paper-plane-right text-xs"></i>
                     </button>

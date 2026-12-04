@@ -175,12 +175,10 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
               const limit = currentPlan.id === 'premium' ? 3 : 1;
 
               if (count >= limit) {
-                  const planName = currentPlan.name;
                   showAlert(
                       "Generation Limit Reached", 
-                      `You are using the ${planName}.\nThis plan allows ${limit} AI generation(s) per chapter.\n\n${currentPlan.id !== 'premium' ? 'Please upgrade to Premium for extended writing capabilities.' : 'You have used your 3 edits for this chapter.'}`,
-                      "warning",
-                      [{ label: "Upgrade Plan", onClick: () => setActiveTab('settings'), primary: true }]
+                      `Each chapter allows ${limit} AI generation(s), and this chapter has used them all.\n\nYou can keep writing by hand, or use Magic Rewrite and the AI chat on this chapter.`,
+                      "warning"
                   );
                   return;
               }

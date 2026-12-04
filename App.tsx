@@ -1,4 +1,4 @@
-import React, { useState, useMemo, ReactNode, Component, Suspense, lazy } from 'react';
+import React, { useState, ReactNode, Component, Suspense, lazy } from 'react';
 import Sidebar from './components/Sidebar';
 import WelcomeScreen from './components/WelcomeScreen';
 import StrategyView from './components/StrategyView';
@@ -67,15 +67,8 @@ const AppContent: React.FC = () => {
   const { addToast } = useToast();
   const [projectName, setProjectName] = useLocalStorage('wf_project_name', '');
   
-  // LICENSE & PLAN STATE
-  const [licenseKey, setLicenseKey] = useLocalStorage('wf_license_key', '');
-  
-  // Calculate Current Plan
-  const currentPlan = useMemo(() => {
-      if (licenseKey === PLAN_LIMITS.KEYS.PREMIUM) return PLAN_LIMITS.PREMIUM;
-      if (licenseKey === PLAN_LIMITS.KEYS.PRO) return PLAN_LIMITS.PRO;
-      return PLAN_LIMITS.REGULAR;
-  }, [licenseKey]);
+  // Every feature is unlocked: the app always runs on the top plan.
+  const currentPlan = PLAN_LIMITS.PREMIUM;
 
   // Tour State
   const [tourCompleted, setTourCompleted] = useLocalStorage('wf_tour_completed', false);
@@ -284,7 +277,7 @@ const AppContent: React.FC = () => {
                           {activeTab === 'outline' && <OutlineView strategy={strategy} chapters={chapters} setChapters={setChapters} setActiveTab={setActiveTab} setEditorActiveId={setEditorActiveId} model={model || DEFAULT_MODEL} currentPlan={currentPlan} />}
                           {activeTab === 'write' && <EditorView chapters={chapters} updateContent={updateContent} updateChapterMeta={updateChapterMeta} frontMatter={frontMatter} backMatter={backMatter} metadata={metadata} strategy={strategy} activeId={editorActiveId} setActiveId={setEditorActiveId} model={model || DEFAULT_MODEL} setActiveTab={setActiveTab} currentPlan={currentPlan} />}
                           {activeTab === 'promote' && <PromoteView strategy={strategy} metadata={metadata} model={model || DEFAULT_MODEL} setActiveTab={setActiveTab} />}
-                          {activeTab === 'settings' && <SettingsView onBackup={handleBackup} onRestoreFile={(f) => loadProjectFile(f)} model={model || DEFAULT_MODEL} setModel={setModel} metadata={metadata} setMetadata={updateMetadata} currentPlan={currentPlan} onEnterLicense={(key) => setLicenseKey(key)} />}
+                          {activeTab === 'settings' && <SettingsView onBackup={handleBackup} onRestoreFile={(f) => loadProjectFile(f)} model={model || DEFAULT_MODEL} setModel={setModel} metadata={metadata} setMetadata={updateMetadata} />}
                         </Suspense>
                       </ErrorBoundary>
                   </main>

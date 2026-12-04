@@ -10,10 +10,6 @@ export const MODEL_SUGGESTIONS = [
 
 
 export const PLAN_LIMITS = {
-  KEYS: {
-      PRO: "PRO-2024",
-      PREMIUM: "PREMIUM-VIP"
-  },
   REGULAR: {
       id: "regular",
       name: "Regular Edition",

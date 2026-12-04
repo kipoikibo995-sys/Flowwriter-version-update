@@ -176,12 +176,10 @@ Make it more compelling and detailed, and do not overlap with the other chapters
   
   const handleAddChapter = () => {
       if (chapters.length >= maxChaptersLimit) {
-          const nextTier = currentPlan.id === 'regular' ? 'Pro' : 'Premium';
           showAlert(
               "Chapter Limit Reached",
-              `You are on the ${currentPlan.name}. \nYou have reached the limit of ${maxChaptersLimit} chapters.\n\nPlease upgrade to ${nextTier} for more capacity.`,
-              "warning",
-              [{ label: "Go to Settings", onClick: () => setActiveTab('settings'), primary: true }]
+              `A book can have up to ${maxChaptersLimit} chapters, and this one has reached that limit.`,
+              "warning"
           );
           return;
       }
@@ -233,7 +231,7 @@ Make it more compelling and detailed, and do not overlap with the other chapters
                           />
                           <div className="flex justify-between text-[10px] text-gray-400 font-bold uppercase mt-2">
                               <span>3 Min</span>
-                              <span>{maxChaptersLimit} Max ({currentPlan.name})</span>
+                              <span>{maxChaptersLimit} Max</span>
                           </div>
                       </div>
 

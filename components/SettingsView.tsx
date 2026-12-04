@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useToast, useAlert } from '../contexts';
 import { generateAIContent, describeAIError } from '../services/aiService';
-import { PLAN_LIMITS, MODEL_SUGGESTIONS, DEFAULT_MODEL } from '../constants';
+import { MODEL_SUGGESTIONS, DEFAULT_MODEL } from '../constants';
 import { Metadata } from '../types';
 import { useLocalStorage, clearAllLocalData } from '../utils';
 
@@ -13,11 +13,9 @@ interface SettingsViewProps {
   setMetadata: (m: Metadata) => void;
   model: string;
   setModel: (model: string) => void;
-  currentPlan: typeof PLAN_LIMITS.REGULAR;
-  onEnterLicense: (key: string) => void;
 }
 
-const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, model, setModel, currentPlan, onEnterLicense, metadata, setMetadata }) => {
+const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, model, setModel, metadata, setMetadata }) => {
   const { addToast } = useToast();
   const { showAlert } = useAlert();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -27,8 +25,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
   // Track Last Backup Time
   const [lastBackup, setLastBackup] = useLocalStorage<string>('wf_last_backup', '');
   
-  // License Input
-  const [licenseInput, setLicenseInput] = useState('');
 
   // API Key State
   const [apiKeyInput, setApiKeyInput] = useState('');
@@ -89,19 +85,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
       if (m !== model) { setModel(m); setTestStatus(null); addToast(`AI model set to ${m}`, "success"); }
   };
 
-  const handleActivate = () => {
-      const key = licenseInput.trim();
-      if (key === PLAN_LIMITS.KEYS.PREMIUM) {
-          onEnterLicense(key);
-          addToast("Premium Unlimited Activated!", "success");
-      } else if (key === PLAN_LIMITS.KEYS.PRO) {
-          onEnterLicense(key);
-          addToast("Pro Edition Activated!", "success");
-      } else {
-          addToast("Invalid License Key", "error");
-      }
-  };
-
   const testConnection = async () => {
       setIsTesting(true);
       setTestStatus(null);
@@ -132,8 +115,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
       }
   };
 
-  const isPremium = currentPlan.id === 'premium';
-  const isPro = currentPlan.id === 'pro';
 
   return (
       <div className="flex-1 p-6 animate-fade-in overflow-y-auto pb-32">
@@ -161,52 +142,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, mo
                               </div>
                           </div>
                           <p className="text-[10px] text-gray-500 mt-2">Used on the title page, copyright page, page headers and in AI prompts.</p>
-                      </div>
-
-                      {/* LICENSE SECTION */}
-                      <div className={`p-6 rounded-3xl border ${isPremium ? 'bg-purple-50 border-purple-200' : isPro ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-100'}`}>
-                          <div className="flex justify-between items-center mb-4">
-                              <label className={`flex items-center gap-2 text-sm font-bold uppercase tracking-widest ${isPremium ? 'text-purple-700' : isPro ? 'text-amber-700' : 'text-forest'}`}>
-                                  <i className={`ph-bold ${isPremium ? 'ph-crown' : isPro ? 'ph-star' : 'ph-lock-key'} ${isPremium ? 'text-purple-500' : isPro ? 'text-amber-500' : 'text-gray-400'}`}></i> 
-                                  Current Plan: {currentPlan.name}
-                              </label>
-                          </div>
-                          
-                          {!isPremium ? (
-                              <div className="space-y-3">
-                                   <div className="flex gap-2">
-                                      <input 
-                                          type="text" 
-                                          value={licenseInput}
-                                          onChange={(e) => setLicenseInput(e.target.value)}
-                                          placeholder="Enter License Key (Pro or Premium)..."
-                                          className="flex-1 px-4 py-3 bg-white border border-gray-200 rounded-xl focus:border-orange outline-none text-sm text-forest font-mono transition-all"
-                                      />
-                                      <button onClick={handleActivate} className="px-6 py-3 bg-forest text-white rounded-xl font-bold uppercase text-xs hover:bg-orange transition-all shadow-lg">
-                                          Activate
-                                      </button>
-                                   </div>
-                                   <p className="text-[10px] text-gray-500">
-                                       <strong>Regular:</strong> {PLAN_LIMITS.REGULAR.maxChapters} Chapters / {PLAN_LIMITS.REGULAR.maxWordsPerClick} words per click.<br/>
-                                       <strong>Pro:</strong> {PLAN_LIMITS.PRO.maxChapters} Chapters / {PLAN_LIMITS.PRO.maxWordsPerClick} words per click.<br/>
-                                       <strong>Premium:</strong> {PLAN_LIMITS.PREMIUM.maxChapters} Chapters / {PLAN_LIMITS.PREMIUM.maxWordsPerClick} words per click.
-                                   </p>
-                              </div>
-                          ) : (
-                              <div className="text-sm text-purple-800 font-medium">
-                                  You have unlocked Premium capabilities!
-                                  <div className="flex gap-4 mt-2">
-                                      <div className="bg-white/50 px-3 py-1 rounded-lg text-xs border border-purple-200 text-purple-700">
-                                          <span className="font-bold block text-lg">{PLAN_LIMITS.PREMIUM.maxChapters}</span>
-                                          Chapters
-                                      </div>
-                                      <div className="bg-white/50 px-3 py-1 rounded-lg text-xs border border-purple-200 text-purple-700">
-                                          <span className="font-bold block text-lg">{PLAN_LIMITS.PREMIUM.maxWordsPerClick}</span>
-                                          AI Words
-                                      </div>
-                                  </div>
-                              </div>
-                          )}
                       </div>
 
                       {/* AI SETUP SECTION */}

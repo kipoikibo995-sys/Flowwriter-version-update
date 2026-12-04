@@ -1,17 +1,18 @@
-import React, { useState, useMemo, ReactNode, Component } from 'react';
+import React, { useState, useMemo, ReactNode, Component, Suspense, lazy } from 'react';
 import Sidebar from './components/Sidebar';
 import WelcomeScreen from './components/WelcomeScreen';
 import StrategyView from './components/StrategyView';
 import StructureView from './components/StructureView';
 import OutlineView from './components/OutlineView';
-import EditorView from './components/EditorView';
+// The editor (TipTap) is the heaviest screen, so it is loaded only when opened.
+const EditorView = lazy(() => import('./components/EditorView'));
 import PromoteView from './components/PromoteView';
 import SettingsView from './components/SettingsView';
 import OnboardingTour, { TourStep } from './components/OnboardingTour';
-import { KDP_TEMPLATES, PLAN_LIMITS } from './constants';
-import { useLocalStorage, useBigData, sanitizeFilename } from './utils';
+import { KDP_TEMPLATES, PLAN_LIMITS, DEFAULT_MODEL } from './constants';
+import { useLocalStorage, useBigData, sanitizeFilename, clearAllLocalData, deleteBigData, downloadBlob } from './utils';
 import { Strategy, StrategyData, Metadata, Chapter, FrontMatterItem, BackMatterItem, Job } from './types';
-import { ToastProvider, AlertProvider, JobProvider, useJob } from './contexts';
+import { ToastProvider, AlertProvider, JobProvider, useToast } from './contexts';
 
 // Error Boundary
 interface ErrorBoundaryProps { children?: ReactNode; }
@@ -40,7 +41,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
               <i className="ph-bold ph-warning-octagon"></i>
           </div>
           <h2 className="font-serif text-3xl text-forest">Something went wrong.</h2>
-          <p className="text-gray-500 max-w-md">The application encountered an unexpected error. Your data is likely safe in the database.</p>
+          <p className="text-gray-500 max-w-md">The application encountered an unexpected error. Your saved work is stored in this browser and should still be there after a reload.</p>
           <div className="bg-white p-4 rounded-xl border border-red-100 text-red-500 text-xs font-mono max-w-lg overflow-auto max-h-32 text-left w-full">
               {this.state.errorInfo}
           </div>
@@ -48,7 +49,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
               <button onClick={() => window.location.reload()} className="px-8 py-3 bg-forest text-white rounded-xl font-bold uppercase hover:bg-orange transition-all shadow-lg">
                 Reload Application
               </button>
-              <button onClick={() => { if(window.confirm("Are you sure? This will delete ALL local projects.")) { localStorage.clear(); window.location.reload(); } }} className="px-8 py-3 bg-white border border-gray-300 text-gray-500 rounded-xl font-bold uppercase hover:bg-red-50 hover:text-red-500 transition-all">
+              <button onClick={() => { if(window.confirm("Are you sure? This will delete ALL local projects.")) { clearAllLocalData().then(() => window.location.reload()); } }} className="px-8 py-3 bg-white border border-gray-300 text-gray-500 rounded-xl font-bold uppercase hover:bg-red-50 hover:text-red-500 transition-all">
                 Factory Reset
               </button>
           </div>
@@ -62,7 +63,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useLocalStorage('wf_tab', 'strategy');
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [model, setModel] = useLocalStorage('wf_ai_model', 'gemini-3-flash-preview');
+  const [model, setModel] = useLocalStorage('wf_ai_model', DEFAULT_MODEL);
+  const { addToast } = useToast();
   const [projectName, setProjectName] = useLocalStorage('wf_project_name', '');
   
   // LICENSE & PLAN STATE
@@ -95,7 +97,7 @@ const AppContent: React.FC = () => {
       { id: 'aboutAuthor', label: 'About Author', enabled: true, content: KDP_TEMPLATES.aboutAuthor('') }
   ]);
 
-  const [editorActiveId, setEditorActiveId] = useState<string | number | null>(null); 
+  const [editorActiveId, setEditorActiveId] = useState<string | number | null>(null);
   const [showCloseModal, setShowCloseModal] = useState(false);
 
   // Critical Data Loading Check
@@ -119,6 +121,18 @@ const AppContent: React.FC = () => {
       else setBackMatter((prev: BackMatterItem[]) => prev.map((i: BackMatterItem) => i.id === id ? {...i, content} : i));
   };
 
+  // Saving new book details also refreshes the stock front/back matter pages,
+  // but only the ones the author has not edited by hand.
+  const updateMetadata = (next: Metadata) => {
+      const prev = metadata;
+      setMetadata(next);
+      if (next.title !== prev.title && next.title) setProjectName(next.title);
+      const swap = (id: string, make: (t: string, a: string) => string) => (i: FrontMatterItem) =>
+          i.id === id && i.content === make(prev.title || projectName, prev.author) ? { ...i, content: make(next.title, next.author) } : i;
+      setFrontMatter((list: FrontMatterItem[]) => list.map(swap('titlePage', KDP_TEMPLATES.titlePage)).map(swap('copyright', KDP_TEMPLATES.copyright)));
+      setBackMatter((list: BackMatterItem[]) => list.map(swap('aboutAuthor', (_t, a) => KDP_TEMPLATES.aboutAuthor(a))));
+  };
+
   const updateChapterMeta = (id: string | number, meta: Partial<Chapter>) => {
       // FIX: Use String() conversion to ensure updates are applied correctly regardless of ID type
       setChapters((prev: Chapter[]) => prev.map((c: Chapter) => String(c.id) === String(id) ? {...c, ...meta} : c));
@@ -130,36 +144,61 @@ const AppContent: React.FC = () => {
   const completionPercent = Math.round((startedChapters / totalChapters) * 100);
 
   const handleBackup = () => {
-      const data = { projectName, strategy, strategyData, metadata, chapters, frontMatter, backMatter, timestamp: Date.now() };
-      const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `${sanitizeFilename(projectName || 'Project')}_Backup_${Date.now()}.json`; a.click();
+      const data = { app: 'flowwriter', version: 2, projectName, strategy, strategyData, metadata, chapters, frontMatter, backMatter, timestamp: Date.now() };
+      downloadBlob(new Blob([JSON.stringify(data)], {type: 'application/json'}), `${sanitizeFilename(projectName || 'Project')}_Backup_${Date.now()}.json`);
   };
 
-  const handleRestore = (data: any) => {
-      if(data.projectName) setProjectName(data.projectName);
-      if(data.strategy) setStrategy(data.strategy);
-      if(data.strategyData) setStrategyData(data.strategyData);
-      if(data.metadata) setMetadata(data.metadata);
-      if(data.chapters) setChapters(data.chapters);
-      if(data.frontMatter) setFrontMatter(data.frontMatter);
-      if(data.backMatter) setBackMatter(data.backMatter);
+  // Returns false when the file is not a Flowwriter backup, so nothing gets overwritten by junk.
+  const handleRestore = (data: any): boolean => {
+      const looksValid = data && typeof data === 'object' && !Array.isArray(data)
+          && (typeof data.projectName === 'string' || Array.isArray(data.chapters))
+          && (data.chapters === undefined || Array.isArray(data.chapters));
+      if (!looksValid) return false;
+
+      const name = (typeof data.projectName === 'string' && data.projectName.trim()) || data.metadata?.title || 'Restored Project';
+      const chaps = (Array.isArray(data.chapters) ? data.chapters : [])
+          .filter((c: any) => c && typeof c === 'object')
+          .map((c: any, i: number) => ({ ...c, id: c.id ?? `chap_${Date.now()}_${i}`, title: String(c.title ?? ''), summary: String(c.summary ?? ''), content: String(c.content ?? '') }));
+
+      setProjectName(name);
+      setStrategy({ topic: '', audience: '', ...(data.strategy || {}) });
+      setStrategyData(data.strategyData || null);
+      setMetadata({ title: name, author: '', ...(data.metadata || {}) });
+      setChapters(chaps);
+      if (Array.isArray(data.frontMatter)) setFrontMatter(data.frontMatter);
+      if (Array.isArray(data.backMatter)) setBackMatter(data.backMatter);
+      setEditorActiveId(null);
+      return true;
   };
 
-  const handleNewProject = (name: string) => {
+  const loadProjectFile = (file: File, onDone?: (ok: boolean) => void) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+          let ok = false;
+          try { ok = handleRestore(JSON.parse(ev.target?.result as string)); } catch { ok = false; }
+          addToast(ok ? "Project Restored Successfully!" : "This file is not a valid Flowwriter backup.", ok ? "success" : "error");
+          onDone?.(ok);
+      };
+      reader.onerror = () => { addToast("Could not read the file.", "error"); onDone?.(false); };
+      reader.readAsText(file);
+  };
+
+  const handleNewProject = (name: string, author = '') => {
       setProjectName(name);
       setStrategy({ topic: '', audience: '' });
       setStrategyData(null);
-      setMetadata({ title: name, author: '' });
+      setMetadata({ title: name, author });
       setChapters([]);
+      setEditorActiveId(null);
+      deleteBigData('wf_marketing_data'); // marketing copy belongs to the previous book
       
       setFrontMatter([
-          { id: 'titlePage', label: 'Title Page', enabled: true, content: KDP_TEMPLATES.titlePage(name, '') },
-          { id: 'copyright', label: 'Copyright', enabled: true, content: KDP_TEMPLATES.copyright(name, '') },
+          { id: 'titlePage', label: 'Title Page', enabled: true, content: KDP_TEMPLATES.titlePage(name, author) },
+          { id: 'copyright', label: 'Copyright', enabled: true, content: KDP_TEMPLATES.copyright(name, author) },
           { id: 'toc', label: 'Table of Contents', enabled: true, content: KDP_TEMPLATES.toc() }
       ]);
       setBackMatter([
-          { id: 'aboutAuthor', label: 'About Author', enabled: true, content: KDP_TEMPLATES.aboutAuthor('') }
+          { id: 'aboutAuthor', label: 'About Author', enabled: true, content: KDP_TEMPLATES.aboutAuthor(author) }
       ]);
       setActiveTab('strategy');
 
@@ -204,7 +243,7 @@ const AppContent: React.FC = () => {
              currentStepIndex={tourStep}
              setCurrentStepIndex={setTourStep}
              onSkip={() => { setShowTour(false); setTourCompleted(true); }}
-             onComplete={() => { setShowTour(false); setTourCompleted(true); alert("You're ready to write! Enjoy WriteFlow."); }}
+             onComplete={() => { setShowTour(false); setTourCompleted(true); addToast("You're ready to write! Enjoy Flowwriter.", "success"); }}
           />
 
           {showCloseModal && (
@@ -224,11 +263,7 @@ const AppContent: React.FC = () => {
           )}
           
           {!projectName ? (
-              <WelcomeScreen onNewProject={handleNewProject} onLoadProject={(file) => {
-                  const reader = new FileReader();
-                  reader.onload = (ev) => { try { handleRestore(JSON.parse(ev.target?.result as string)); } catch(e) { alert("Invalid File"); } };
-                  reader.readAsText(file);
-              }} />
+              <WelcomeScreen onNewProject={handleNewProject} onLoadProject={(file) => loadProjectFile(file)} />
           ) : (
               <>
                   <Sidebar 
@@ -243,12 +278,14 @@ const AppContent: React.FC = () => {
                   {/* FIX: Removed h-full, kept flex-1 min-h-0 for proper flex sizing */}
                   <main className="flex-1 min-h-0 w-full relative bg-canvas flex flex-col overflow-hidden">
                       <ErrorBoundary>
-                          {activeTab === 'strategy' && <StrategyView strategy={strategy} setStrategy={setStrategy} strategyData={strategyData} setStrategyData={setStrategyData} setActiveTab={setActiveTab} model={model} />}
+                        <Suspense fallback={<div className="flex-1 flex items-center justify-center"><div className="wf-loader-lg"></div></div>}>
+                          {activeTab === 'strategy' && <StrategyView strategy={strategy} setStrategy={setStrategy} strategyData={strategyData} setStrategyData={setStrategyData} setActiveTab={setActiveTab} model={model || DEFAULT_MODEL} />}
                           {activeTab === 'structure' && <StructureView frontMatter={frontMatter} setFrontMatter={setFrontMatter} backMatter={backMatter} setBackMatter={setBackMatter} chapters={chapters} setActiveTab={setActiveTab} />}
-                          {activeTab === 'outline' && <OutlineView strategy={strategy} chapters={chapters} setChapters={setChapters} setActiveTab={setActiveTab} setEditorActiveId={setEditorActiveId} model={model} currentPlan={currentPlan} />}
-                          {activeTab === 'write' && <EditorView chapters={chapters} updateContent={updateContent} updateChapterMeta={updateChapterMeta} frontMatter={frontMatter} backMatter={backMatter} metadata={metadata} strategy={strategy} activeId={editorActiveId} setActiveId={setEditorActiveId} model={model} setActiveTab={setActiveTab} currentPlan={currentPlan} />}
-                          {activeTab === 'promote' && <PromoteView strategy={strategy} metadata={metadata} model={model} setActiveTab={setActiveTab} />}
-                          {activeTab === 'settings' && <SettingsView onBackup={handleBackup} onRestore={(d) => {handleRestore(d); alert("Restored!");}} model={model} setModel={setModel} currentPlan={currentPlan} onEnterLicense={(key) => setLicenseKey(key)} />}
+                          {activeTab === 'outline' && <OutlineView strategy={strategy} chapters={chapters} setChapters={setChapters} setActiveTab={setActiveTab} setEditorActiveId={setEditorActiveId} model={model || DEFAULT_MODEL} currentPlan={currentPlan} />}
+                          {activeTab === 'write' && <EditorView chapters={chapters} updateContent={updateContent} updateChapterMeta={updateChapterMeta} frontMatter={frontMatter} backMatter={backMatter} metadata={metadata} strategy={strategy} activeId={editorActiveId} setActiveId={setEditorActiveId} model={model || DEFAULT_MODEL} setActiveTab={setActiveTab} currentPlan={currentPlan} />}
+                          {activeTab === 'promote' && <PromoteView strategy={strategy} metadata={metadata} model={model || DEFAULT_MODEL} setActiveTab={setActiveTab} />}
+                          {activeTab === 'settings' && <SettingsView onBackup={handleBackup} onRestoreFile={(f) => loadProjectFile(f)} model={model || DEFAULT_MODEL} setModel={setModel} metadata={metadata} setMetadata={updateMetadata} currentPlan={currentPlan} onEnterLicense={(key) => setLicenseKey(key)} />}
+                        </Suspense>
                       </ErrorBoundary>
                   </main>
               </>

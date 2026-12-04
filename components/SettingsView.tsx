@@ -1,20 +1,23 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useToast, useAlert } from '../contexts';
-import { generateAIContent } from '../services/aiService';
-import { PLAN_LIMITS } from '../constants';
-import { useLocalStorage } from '../utils';
+import { generateAIContent, describeAIError } from '../services/aiService';
+import { PLAN_LIMITS, MODEL_SUGGESTIONS, DEFAULT_MODEL } from '../constants';
+import { Metadata } from '../types';
+import { useLocalStorage, clearAllLocalData } from '../utils';
 
 interface SettingsViewProps {
   onBackup: () => void;
-  onRestore: (data: any) => void;
+  onRestoreFile: (file: File) => void;
+  metadata: Metadata;
+  setMetadata: (m: Metadata) => void;
   model: string;
   setModel: (model: string) => void;
   currentPlan: typeof PLAN_LIMITS.REGULAR;
   onEnterLicense: (key: string) => void;
 }
 
-const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestore, model, setModel, currentPlan, onEnterLicense }) => {
+const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestoreFile, model, setModel, currentPlan, onEnterLicense, metadata, setMetadata }) => {
   const { addToast } = useToast();
   const { showAlert } = useAlert();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -60,7 +63,31 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestore, model,
       setLastBackup(timeString);
   };
 
-  const handleRestore = (e: React.ChangeEvent<HTMLInputElement>) => { const file = e.target.files?.[0]; if(!file) return; const reader = new FileReader(); reader.onload = (ev) => { try { const data = JSON.parse(ev.target?.result as string); onRestore(data); addToast("Project Restored Successfully!", "success"); } catch(err) { addToast("Invalid Backup File", "error"); } }; reader.readAsText(file); };
+  const handleRestore = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = ''; // allow picking the same file again
+      if (!file) return;
+      if (!confirm('Restoring replaces the project that is currently open. Continue?')) return;
+      onRestoreFile(file);
+  };
+
+  // Book details are edited locally and committed on blur / Enter.
+  const [titleInput, setTitleInput] = useState(metadata.title || '');
+  const [authorInput, setAuthorInput] = useState(metadata.author || '');
+  useEffect(() => { setTitleInput(metadata.title || ''); setAuthorInput(metadata.author || ''); }, [metadata.title, metadata.author]);
+  const commitDetails = () => {
+      const title = titleInput.trim(); const author = authorInput.trim();
+      if (title === (metadata.title || '') && author === (metadata.author || '')) return;
+      setMetadata({ ...metadata, title, author });
+      addToast("Book details saved", "success");
+  };
+
+  const [modelInput, setModelInput] = useState(model);
+  const commitModel = () => {
+      const m = modelInput.trim() || DEFAULT_MODEL;
+      setModelInput(m);
+      if (m !== model) { setModel(m); setTestStatus(null); addToast(`AI model set to ${m}`, "success"); }
+  };
 
   const handleActivate = () => {
       const key = licenseInput.trim();
@@ -79,9 +106,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestore, model,
       setIsTesting(true);
       setTestStatus(null);
       try {
-          // FORCE SIMPLE MODEL FOR CONNECTION TEST
           // Prioritize key in input for immediate feedback
-          await generateAIContent("Hello", "gemini-3-flash-preview", undefined, apiKeyInput.trim());
+          await generateAIContent("Hello", modelInput.trim() || DEFAULT_MODEL, undefined, apiKeyInput.trim());
           setTestStatus('success');
           addToast("Connection Successful! AI Ready.", "success");
           
@@ -99,7 +125,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestore, model,
           } else if (e.message === "INVALID_API_KEY" || e.message === "API_KEY_MISSING") {
               showAlert("Configuration Error", "The API Key is missing or incorrect. Please check your settings.", "error");
           } else {
-              showAlert("Connection Failed", e.message, "error");
+              showAlert("Connection Failed", describeAIError(e), "error");
           }
       } finally {
           setIsTesting(false);
@@ -118,6 +144,24 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestore, model,
                   <p className="text-forest/60 mb-8">Connect your engine and manage data.</p>
                   
                   <div className="space-y-8">
+
+                      {/* BOOK DETAILS */}
+                      <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100">
+                          <label className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-forest mb-4">
+                              <i className="ph-bold ph-book-open text-orange"></i> Book Details
+                          </label>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              <div>
+                                  <label htmlFor="wf-book-title" className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Book Title</label>
+                                  <input id="wf-book-title" value={titleInput} onChange={e => setTitleInput(e.target.value)} onBlur={commitDetails} onKeyDown={e => e.key === 'Enter' && commitDetails()} placeholder="Your book title" className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:border-orange outline-none text-sm text-forest transition-all" />
+                              </div>
+                              <div>
+                                  <label htmlFor="wf-book-author" className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Author Name</label>
+                                  <input id="wf-book-author" value={authorInput} onChange={e => setAuthorInput(e.target.value)} onBlur={commitDetails} onKeyDown={e => e.key === 'Enter' && commitDetails()} placeholder="Name printed on the book" className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:border-orange outline-none text-sm text-forest transition-all" />
+                              </div>
+                          </div>
+                          <p className="text-[10px] text-gray-500 mt-2">Used on the title page, copyright page, page headers and in AI prompts.</p>
+                      </div>
 
                       {/* LICENSE SECTION */}
                       <div className={`p-6 rounded-3xl border ${isPremium ? 'bg-purple-50 border-purple-200' : isPro ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-100'}`}>
@@ -213,6 +257,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestore, model,
                                   </div>
                               </div>
 
+                              {/* Model */}
+                              <div className="bg-white p-4 rounded-2xl border border-gray-200">
+                                  <label htmlFor="wf-model" className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">AI Model</label>
+                                  <input id="wf-model" list="wf-model-list" value={modelInput} onChange={e => setModelInput(e.target.value)} onBlur={commitModel} onKeyDown={e => e.key === 'Enter' && commitModel()} placeholder={DEFAULT_MODEL} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-orange outline-none text-sm font-mono text-forest transition-all" />
+                                  <datalist id="wf-model-list">{MODEL_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
+                                  <p className="text-[10px] text-gray-500 mt-2">Pick a suggestion or type any Gemini model id your key can use, then press Test Connection.</p>
+                              </div>
+
                               {/* Test Connection */}
                               <div className="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-200">
                                  <div className="text-sm font-mono text-gray-500">Service Connectivity</div>
@@ -266,8 +318,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBackup, onRestore, model,
                       <div className="pt-4 border-t border-gray-100 text-center">
                           <button onClick={async () => { 
                               if(confirm('⚠️ WARNING: This will delete all your work permanently. Continue?')) { 
-                                  if(window.idbKeyval) await window.idbKeyval.clear(); // Clear IndexedDB
-                                  localStorage.clear(); // Clear LocalStorage
+                                  await clearAllLocalData();
                                   window.location.reload(); 
                               } 
                           }} className="text-red-300 text-[10px] font-bold uppercase hover:text-red-600 transition-colors">

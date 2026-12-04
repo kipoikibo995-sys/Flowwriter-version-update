@@ -1,5 +1,6 @@
 
 import { GoogleGenAI } from "@google/genai";
+import { DEFAULT_MODEL } from "../constants";
 
 // Helper to get key from storage or env
 const getApiKey = () => {
@@ -19,36 +20,48 @@ const getApiKey = () => {
             }
         }
     }
-    return process.env.API_KEY;
+    return undefined;
 };
 
-const handleGenAIError = (error: any) => {
-    const msg = error.message || error.toString();
+const handleGenAIError = (error: any): never => {
+    const msg: string = error?.message || String(error);
+    const lower = msg.toLowerCase();
+    // The SDK's ApiError carries the HTTP status; fall back to the code embedded in the message.
+    const status: number = typeof error?.status === 'number'
+        ? error.status
+        : Number((msg.match(/"code"\s*:\s*(\d{3})/) || [])[1] || 0);
     console.error("GenAI Error:", error);
 
-    // Check for Quota Exceeded (429)
-    if (msg.includes('429') || msg.toLowerCase().includes('quota') || msg.includes('RESOURCE_EXHAUSTED')) {
-        // Extract retry time if available from logs, otherwise default
+    if (status === 429 || lower.includes('quota') || msg.includes('RESOURCE_EXHAUSTED')) {
         throw new Error("QUOTA_EXCEEDED");
     }
-    
-    // Check for Invalid Key (400/403)
-    if (msg.includes('400') || msg.includes('401') || msg.includes('403') || msg.toLowerCase().includes('api key') || msg.includes('PERMISSION_DENIED')) {
+    if (status === 401 || status === 403 || lower.includes('api key') || lower.includes('api_key') || msg.includes('PERMISSION_DENIED')) {
         throw new Error("INVALID_API_KEY");
     }
-
-    // Check for Server Errors (5xx)
-    if (msg.includes('503') || msg.includes('500') || msg.toLowerCase().includes('overloaded') || msg.toLowerCase().includes('internal')) {
+    if (status === 404 || (lower.includes('model') && lower.includes('not found'))) {
+        throw new Error("MODEL_NOT_FOUND");
+    }
+    if (status >= 500 || lower.includes('overloaded') || msg.includes('UNAVAILABLE')) {
         throw new Error("SERVER_ERROR");
     }
-
-    // Check for Network Errors
-    if (msg.toLowerCase().includes('fetch failed') || msg.toLowerCase().includes('network') || msg.includes('Failed to fetch')) {
+    if (lower.includes('fetch failed') || lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('load failed')) {
         throw new Error("NETWORK_ERROR");
     }
-    
-    throw new Error(msg); 
-}
+    throw new Error(msg);
+};
+
+// Turns the internal error codes into something a writer can act on.
+export const describeAIError = (e: any): string => {
+    switch (e?.message) {
+        case "QUOTA_EXCEEDED": return "Quota limit reached. Wait a minute and try again, or enable billing on your Google Cloud project.";
+        case "INVALID_API_KEY":
+        case "API_KEY_MISSING": return "Your Gemini API key is missing or incorrect. Add it in Settings.";
+        case "MODEL_NOT_FOUND": return "The selected AI model is not available for your key. Pick another model in Settings.";
+        case "SERVER_ERROR": return "Google AI is temporarily overloaded. Please try again in a moment.";
+        case "NETWORK_ERROR": return "Could not reach Google AI. Check your internet connection.";
+        default: return e?.message || "Unknown error";
+    }
+};
 
 // Config allow creative freedom for fiction writing
 const SAFETY_SETTINGS = [
@@ -60,7 +73,7 @@ const SAFETY_SETTINGS = [
 
 export const generateAIContent = async (
   prompt: string, 
-  model = "gemini-3-flash-preview",
+  model = DEFAULT_MODEL,
   responseSchema?: any,
   apiKeyOverride?: string
 ) => {
@@ -93,7 +106,7 @@ export const generateAIContent = async (
 
 export const generateAIContentStream = async function* (
   prompt: string, 
-  model = "gemini-3-flash-preview"
+  model = DEFAULT_MODEL
 ) {
   const apiKey = getApiKey();
   if (!apiKey) throw new Error("API_KEY_MISSING");
@@ -121,11 +134,24 @@ export const generateAIContentStream = async function* (
   }
 };
 
+// Gemini expects history to start with a user turn and alternate user/model.
+const sanitizeHistory = (history: { role: string; parts: { text: string }[] }[]) => {
+  const out: typeof history = [];
+  for (const h of history) {
+    if (!h.parts?.[0]?.text) continue;
+    if (out.length === 0 && h.role !== 'user') continue;
+    if (out.length && out[out.length - 1].role === h.role) { out[out.length - 1] = h; continue; }
+    out.push(h);
+  }
+  if (out.length && out[out.length - 1].role === 'user') out.pop();
+  return out;
+};
+
 export const generateChatResponse = async (
   history: { role: string; parts: { text: string }[] }[],
   message: string,
   context: string,
-  model = "gemini-3-flash-preview"
+  model = DEFAULT_MODEL
 ) => {
   const apiKey = getApiKey();
   if (!apiKey) throw new Error("API_KEY_MISSING");
@@ -137,7 +163,7 @@ export const generateChatResponse = async (
 
       const chat = ai.chats.create({
         model: model,
-        history: history,
+        history: sanitizeHistory(history),
         config: {
           safetySettings: SAFETY_SETTINGS as any,
           systemInstruction: `You are a helpful Book Editor and Co-author. 

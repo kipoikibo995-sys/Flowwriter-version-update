@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { get as idbGet, set as idbSet, del as idbDel, clear as idbClear } from 'idb-keyval';
 
 export const cleanJsonResponse = (responseText: string) => {
   // 1. Remove Markdown code blocks first
@@ -120,49 +121,61 @@ export const useLocalStorage = <T,>(key: string, val: T): [T, (value: T | ((val:
 
 export const useBigData = <T,>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void, boolean] => {
   const [state, setState] = useState<T>(initialValue);
-  const [loaded, setLoaded] = useState(false); 
+  const [loaded, setLoaded] = useState(false);
+  // Latest value, so functional updates never work from a stale render.
+  const stateRef = useRef<T>(initialValue);
+  // True once the caller wrote a value; a late IndexedDB read must not overwrite it.
+  const dirtyRef = useRef(false);
 
   useEffect(() => {
-      // Check for window.idbKeyval periodically if not immediately available (CDN race condition fix)
-      let attempts = 0;
-      const loadData = () => {
-          if (typeof window !== 'undefined' && window.idbKeyval) {
-              window.idbKeyval.get(key)
-                  .then((val: any) => {
-                      if (val !== undefined && val !== null) {
-                          setState(val);
-                      }
-                      setLoaded(true);
-                  })
-                  .catch((err: any) => {
-                      console.error("IDB Load Error:", err);
-                      setLoaded(true);
-                  });
-          } else {
-              // Retry for up to 2 seconds
-              if (attempts < 10) {
-                  attempts++;
-                  setTimeout(loadData, 200);
-              } else {
-                   console.warn("IDB Library not loaded. Falling back to initial state.");
-                   setLoaded(true);
+      let cancelled = false;
+      idbGet(key)
+          .then((val) => {
+              if (cancelled || dirtyRef.current) return;
+              if (val !== undefined && val !== null) {
+                  stateRef.current = val as T;
+                  setState(val as T);
               }
-          }
-      };
-      
-      loadData();
+          })
+          .catch((err) => console.error("IDB Load Error:", err))
+          .finally(() => { if (!cancelled) setLoaded(true); });
+      return () => { cancelled = true; };
   }, [key]);
 
-  const setStoredState = (value: T | ((val: T) => T)) => {
-      setState((prevState) => {
-          const newValue = value instanceof Function ? value(prevState) : value;
-          
-          if (typeof window !== 'undefined' && window.idbKeyval) {
-              window.idbKeyval.set(key, newValue).catch((err: any) => console.error("IDB Save Error:", err));
-          }
-          return newValue;
-      });
-  };
+  const setStoredState = useCallback((value: T | ((val: T) => T)) => {
+      const newValue = value instanceof Function ? value(stateRef.current) : value;
+      stateRef.current = newValue;
+      dirtyRef.current = true;
+      setState(newValue);
+      idbSet(key, newValue).catch((err) => console.error("IDB Save Error:", err));
+  }, [key]);
 
   return [state, setStoredState, loaded];
 };
+
+// Remove every locally stored project (IndexedDB + localStorage).
+export const clearAllLocalData = async () => {
+  try { await idbClear(); } catch (err) { console.error("IDB Clear Error:", err); }
+  localStorage.clear();
+};
+
+export const deleteBigData = (key: string) => idbDel(key).catch((err) => console.error("IDB Delete Error:", err));
+
+export const downloadBlob = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+export const countWords = (html: string) => {
+  if (!html) return 0;
+  const text = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ');
+  return text.split(/\s+/).filter(w => w.length > 0).length;
+};
+
+export const escapeHtml = (s: string) => (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

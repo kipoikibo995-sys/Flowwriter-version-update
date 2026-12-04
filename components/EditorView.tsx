@@ -7,11 +7,11 @@ import { useToast, useAlert } from '../contexts';
 import EditorToolbar from './EditorToolbar';
 import LoadingOverlay from './LoadingOverlay';
 import ChatSidebar from './ChatSidebar';
-import { generateAIContent, generateAIContentStream } from '../services/aiService';
-import { sanitizeFilename, cleanAndFormatHTML } from '../utils'; 
+import { generateAIContentStream, describeAIError } from '../services/aiService';
+import { sanitizeFilename, cleanAndFormatHTML, downloadBlob, countWords, escapeHtml } from '../utils';
 import { BOOK_THEMES, PLAN_LIMITS } from '../constants';
 import { Chapter, FrontMatterItem, BackMatterItem, Metadata, Strategy } from '../types';
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, SectionType, TableOfContents, UnderlineType, Header, Footer, PageNumber } from "docx";
+import { PAPER_SIZES, PaperSizeKey } from '../services/exportDocx.sizes';
 
 interface EditorViewProps {
   chapters: Chapter[];
@@ -22,104 +22,21 @@ interface EditorViewProps {
   metadata: Metadata;
   strategy: Strategy;
   activeId: string | number | null;
-  setActiveId: (id: string | number) => void;
+  setActiveId: (id: string | number | null) => void;
   model: string;
   setActiveTab: (tab: string) => void;
   currentPlan: typeof PLAN_LIMITS.REGULAR;
 }
 
-// Helper for Docx conversion (1 inch = 1440 twips)
-const convertInchesToTwip = (inches: number) => Math.round(inches * 1440);
-
-const PAPER_SIZES = {
-    "6x9": { width: convertInchesToTwip(6), height: convertInchesToTwip(9), name: "6 x 9 inch (Trade)" },
-    "5x8": { width: convertInchesToTwip(5), height: convertInchesToTwip(8), name: "5 x 8 inch (Novel)" },
-    "A5": { width: 8390, height: 11906, name: "A5 (148 x 210 mm)" },
-    "A4": { width: 11906, height: 16838, name: "A4 (Standard)" }
-};
-
-// Helper function to convert HTML string to Docx Paragraphs
-const parseHtmlToDocx = (html: string): Paragraph[] => {
-    if (!html) return [];
-    
-    // Create a temporary container
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = html;
-    
-    const pars: Paragraph[] = [];
-    
-    // Recursive function to extract TextRuns with styling
-    const getRuns = (node: Node, styles: { bold?: boolean; italics?: boolean; underline?: boolean } = {}): TextRun[] => {
-        const runs: TextRun[] = [];
-        node.childNodes.forEach((child) => {
-            if (child.nodeType === Node.TEXT_NODE) {
-                 if (child.textContent) {
-                     runs.push(new TextRun({
-                         text: child.textContent,
-                         bold: styles.bold,
-                         italics: styles.italics,
-                         underline: styles.underline ? { type: UnderlineType.SINGLE } : undefined
-                     }));
-                 }
-            } else if (child.nodeType === Node.ELEMENT_NODE) {
-                const el = child as HTMLElement;
-                const tag = el.tagName.toLowerCase();
-                const newStyles = { ...styles };
-                if (tag === 'b' || tag === 'strong') newStyles.bold = true;
-                if (tag === 'i' || tag === 'em') newStyles.italics = true;
-                if (tag === 'u') newStyles.underline = true;
-                
-                runs.push(...getRuns(el, newStyles));
-            }
-        });
-        return runs;
-    };
-
-    // If root only contains text without P tags, wrap it.
-    if (tempDiv.children.length === 0 && tempDiv.textContent?.trim()) {
-        pars.push(new Paragraph({ children: getRuns(tempDiv) }));
-        return pars;
-    }
-
-    Array.from(tempDiv.children).forEach((child) => {
-        const el = child as HTMLElement;
-        const tag = el.tagName.toLowerCase();
-
-        if (['h1','h2','h3','h4','h5','h6'].includes(tag)) {
-            const level = tag === 'h1' ? HeadingLevel.HEADING_1 :
-                          tag === 'h2' ? HeadingLevel.HEADING_2 :
-                          tag === 'h3' ? HeadingLevel.HEADING_3 :
-                          HeadingLevel.HEADING_4;
-            pars.push(new Paragraph({
-                text: el.textContent || "",
-                heading: level,
-                spacing: { before: 240, after: 120 }
-            }));
-        } else if (tag === 'p' || tag === 'div') {
-            pars.push(new Paragraph({
-                children: getRuns(el),
-                spacing: { line: 360, after: 200 }
-            }));
-        } else if (tag === 'ul' || tag === 'ol') {
-            Array.from(el.children).forEach((li) => {
-                pars.push(new Paragraph({
-                    children: getRuns(li),
-                    bullet: { level: 0 }
-                }));
-            });
-        }
-    });
-
-    return pars;
-};
-
 const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, updateChapterMeta, frontMatter, backMatter, metadata, strategy, activeId, setActiveId, model, setActiveTab, currentPlan }) => {
   const [isWriting, setIsWriting] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState('classic');
-  const [paperSize, setPaperSize] = useState<keyof typeof PAPER_SIZES>("6x9");
+  const [paperSize, setPaperSize] = useState<PaperSizeKey>("6x9");
   const [wordCount, setWordCount] = useState(500); 
   const [isZenMode, setIsZenMode] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
   const { addToast } = useToast();
   const { showAlert } = useAlert();
   
@@ -135,18 +52,25 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
   const safeBack = backMatter || [];
 
   const navList = [...safeFront.filter(i=>i.enabled), ...safeChapters, ...safeBack.filter(i=>i.enabled)];
-  const currentIndex = navList.findIndex(i => i.id === activeId);
+  const sameId = (a: any, b: any) => a != null && b != null && String(a) === String(b);
+  const currentIndex = navList.findIndex(i => sameId(i.id, activeId));
   const prevItem = currentIndex > 0 ? navList[currentIndex - 1] : null;
   const nextItem = currentIndex < navList.length - 1 ? navList[currentIndex + 1] : null;
 
-  useEffect(() => { if (!activeId && safeChapters.length) setActiveId(safeChapters[0].id); }, [safeChapters, activeId, setActiveId]);
+  // Keep the selection valid: pick the first chapter (or first section) when nothing is
+  // selected or the selected item no longer exists (new outline, restored backup...).
+  useEffect(() => {
+      if (currentIndex !== -1) return;
+      const first = safeChapters[0] || navList[0];
+      if (first && !sameId(first.id, activeId)) setActiveId(first.id);
+  }, [currentIndex, safeChapters, navList, activeId, setActiveId]);
 
-  let activeItem: any = safeChapters.find(c => c.id === activeId);
+  let activeItem: any = safeChapters.find(c => sameId(c.id, activeId));
   let type: 'chapter' | 'front' | 'back' = 'chapter';
   if (!activeItem) {
-      activeItem = safeFront.find(f => f.id === activeId);
+      activeItem = safeFront.find(f => sameId(f.id, activeId));
       type = activeItem ? 'front' : 'back';
-      if(!activeItem) activeItem = safeBack.find(b => b.id === activeId);
+      if(!activeItem) activeItem = safeBack.find(b => sameId(b.id, activeId));
   }
 
   const currentContent = activeItem ? activeItem.content : "";
@@ -155,10 +79,21 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
   // Update logic with debounce
   const debouncedUpdate = useCallback((html: string) => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      if (!activeId) return;
+      setSaveState('saving');
       debounceTimerRef.current = setTimeout(() => {
-          if (activeId) updateContent(activeId, html, type);
+          debounceTimerRef.current = null;
+          updateContent(activeId, html, type);
+          setSaveState('saved');
       }, 1500); // Auto-save after 1.5s of no typing
   }, [activeId, type, updateContent]);
+
+  // Save immediately and drop any pending debounced save for the same item.
+  const saveNow = (html: string) => {
+      if (debounceTimerRef.current) { clearTimeout(debounceTimerRef.current); debounceTimerRef.current = null; }
+      if (activeId && activeItem) updateContent(activeId, html, type);
+      setSaveState('saved');
+  };
 
   // Use Memo to prevent duplicate extension initialization in Strict Mode
   const extensions = useMemo(() => [
@@ -177,7 +112,7 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
         debouncedUpdate(editor.getHTML());
     },
     onBlur: ({ editor }) => {
-       if (activeId) updateContent(activeId, editor.getHTML(), type);
+       saveNow(editor.getHTML());
     },
     editorProps: {
         attributes: {
@@ -191,7 +126,7 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
     if (editor && !editor.isDestroyed && activeId) {
         // Prevent recursive updates if content is identical
         if (editor.getHTML() !== currentContent) {
-            editor.commands.setContent(currentContent);
+            editor.commands.setContent(currentContent, false);
         }
         
         // Reset scroll to absolute top
@@ -199,10 +134,10 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
             scrollContainerRef.current.scrollTop = 0;
         }
     }
-  }, [activeId, editor]); 
+  }, [activeId, editor, !!activeItem]); 
 
   const handleBlur = () => {
-       if (editor && activeId) updateContent(activeId, editor.getHTML(), type);
+       if (editor && !editor.isDestroyed) saveNow(editor.getHTML());
   };
 
   const handleGenAIError = (e: any) => {
@@ -220,9 +155,9 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
               settingsAction
           );
       } else if (e.message === "INVALID_API_KEY" || e.message === "API_KEY_MISSING") {
-          showAlert("Configuration Error", "The environment API Key is missing or incorrect.", "error", settingsAction);
+          showAlert("Configuration Error", "Your Gemini API key is missing or incorrect. Add it in Settings.", "error", settingsAction);
       } else {
-          addToast("AI Error: " + e.message, "error");
+          addToast("AI Error: " + describeAIError(e), "error");
       }
   };
 
@@ -325,13 +260,21 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
               const fullText = editor.getText();
               const prev = fullText.slice(-1000) || ''; 
               
+              const chapterIndex = safeChapters.findIndex(c => sameId(c.id, activeId));
+              const outline = safeChapters.map((c, i) => `${i + 1}. ${c.title}`).join('\n');
+              const summary = type === 'chapter' ? (activeItem?.summary || '') : '';
+              
               prompt = `
                 Act as a Professional Author and Editor. 
+                Book Title: "${metadata.title || 'Untitled'}"
                 Topic: "${strategy?.topic || 'General Topic'}"
                 Audience: "${strategy?.audience || 'General Audience'}"
-                Current Chapter: "${currentTitle}"
+                ${outline ? `Book Outline:\n${outline}\n` : ''}
+                Current ${type === 'chapter' ? `Chapter (${chapterIndex + 1} of ${safeChapters.length})` : 'Section'}: "${currentTitle}"
+                ${summary ? `What this chapter must cover: ${summary}` : ''}
                 
-                Task: Write the next ${targetWords} words. Continue smoothly from: "...${prev}".
+                Task: Write the next ${targetWords} words of this chapter only. ${prev.trim() ? `Continue smoothly from: "...${prev}". Do not repeat what is already written.` : 'This is the start of the chapter, so open with a strong hook.'}
+                Do not repeat the chapter title and do not cover material that belongs to other chapters.
                 
                 FORMATTING RULES (STRICT):
                 1. Use <h2> for subheadings.
@@ -417,6 +360,7 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
       if (empty) return addToast("Please highlight text to rewrite", "info");
 
       const text = editor.state.doc.textBetween(from, to, ' ');
+      const originalHTML = editor.getHTML();
       
       setIsWriting(true);
       editor.setEditable(false); // LOCK INPUT
@@ -429,8 +373,7 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
           const startPos = from;
           let accumulatedRaw = "";
           
-          editor.commands.deleteSelection();
-          let endPos = startPos; 
+          let endPos = to; // first chunk replaces the selected text
 
           for await (const chunk of stream) {
               accumulatedRaw += chunk;
@@ -448,10 +391,20 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
               endPos = editor.state.selection.to;
           }
           
+          if (!accumulatedRaw.trim()) {
+              addToast("AI returned nothing. Your text was left unchanged.", "info");
+              return;
+          }
+          const finalClean = cleanAndFormatHTML(accumulatedRaw);
+          if (finalClean && finalClean !== accumulatedRaw) {
+              editor.chain().focus().setTextSelection({ from: startPos, to: endPos }).insertContent(finalClean).run();
+          }
           if (activeId) updateContent(activeId, editor.getHTML(), type); 
           addToast("Rewritten Text Replaced!", "success");
           
       } catch (e: any) { 
+          // Put the original text back if the stream died half-way.
+          if (editor.getHTML() !== originalHTML) editor.commands.setContent(originalHTML, false);
           handleGenAIError(e); 
       } finally {
           setIsWriting(false);
@@ -459,62 +412,61 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
       }
   };
 
-  // --- EXPORT WORD (DOCX via docx library) ---
+  // --- EXPORT WORD (docx library is loaded on demand) ---
   const exportRealWord = async () => {
+      if (isExporting) return;
+      handleBlur();
+      setIsExporting(true);
       addToast("Preparing Professional KDP Docx...", "info");
-      // ... (Same export logic as before) ...
-      const size = PAPER_SIZES[paperSize];
-      const sections: any[] = [];
-
-      safeFront.filter(x => x.enabled).forEach(x => {
-        if(x.id === 'toc') {
-            sections.push({
-                properties: { type: SectionType.NEXT_PAGE, page: { size: { width: size.width, height: size.height } } },
-                children: [
-                    new Paragraph({ text: "Table of Contents", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
-                    new TableOfContents("Summary", { hyperlink: true, headingStyleRange: "1-5" }),
-                ],
-            });
-        } else {
-            sections.push({ properties: { type: SectionType.NEXT_PAGE, page: { size: { width: size.width, height: size.height } } }, children: parseHtmlToDocx(x.content) });
-        }
-      });
-
-      const chapterChildren: any[] = [];
-      safeChapters.forEach((c) => {
-         chapterChildren.push(new Paragraph({ text: c.title, heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { before: 800, after: 400 } }));
-         chapterChildren.push(...parseHtmlToDocx(c.content));
-      });
-
-      sections.push({
-          properties: {
-              type: SectionType.NEXT_PAGE,
-              page: { size: { width: size.width, height: size.height }, margins: { top: convertInchesToTwip(0.75), bottom: convertInchesToTwip(0.75), left: convertInchesToTwip(0.75), right: convertInchesToTwip(0.5), mirrorMargins: true } },
-          },
-          headers: {
-              default: new Header({ children: [new Paragraph({ children: [new TextRun({ text: metadata.title, italics: true })], alignment: AlignmentType.CENTER })] }),
-              even: new Header({ children: [new Paragraph({ children: [new TextRun({ text: metadata.author, bold: true })], alignment: AlignmentType.CENTER })] })
-          },
-          footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] }) },
-          children: chapterChildren
-      });
-
-      const doc = new Document({ creator: "Flowwriter", title: metadata.title, description: "Generated by Flowwriter", styles: { paragraphStyles: [{ id: "Normal", name: "Normal", run: { font: "Merriweather", size: 24 }, paragraph: { spacing: { line: 360 } } }] }, sections: sections });
-
       try {
-          const blob = await Packer.toBlob(doc);
-          if (window.saveAs) { window.saveAs(blob, `${sanitizeFilename(metadata.title)}_KDP_Print_${paperSize}.docx`); addToast(`Exported ${paperSize} Print-Ready Docx!`, "success");
-          } else { try { const FileSaver = await import('file-saver'); FileSaver.saveAs(blob, `${sanitizeFilename(metadata.title)}_KDP_Print_${paperSize}.docx`); addToast(`Exported ${paperSize} Print-Ready Docx!`, "success"); } catch (err) { addToast("Error: FileSaver library not found.", "error"); } }
-      } catch (e: any) { console.error(e); addToast("Export Error: " + e.message, "error"); }
+          const { buildBookDocx } = await import('../services/exportDocx');
+          // Use the live editor content for the open item so nothing typed in the last second is lost.
+          const live = editor && activeItem ? editor.getHTML() : null;
+          const withLive = <T extends { id: string | number; content: string }>(list: T[]) =>
+              live === null ? list : list.map(x => sameId(x.id, activeId) ? { ...x, content: live } : x);
+          const blob = await buildBookDocx({
+              metadata,
+              frontMatter: withLive(safeFront),
+              chapters: withLive(safeChapters),
+              backMatter: withLive(safeBack),
+              paperSize,
+          });
+          downloadBlob(blob, `${sanitizeFilename(metadata.title)}_KDP_Print_${paperSize}.docx`);
+          addToast(`Exported ${paperSize} Print-Ready Docx!`, "success");
+      } catch (e: any) {
+          console.error(e);
+          addToast("Export Error: " + e.message, "error");
+      } finally {
+          setIsExporting(false);
+      }
+  };
+
+  const writeClipboard = async (html: string, okMessage: string) => {
+      const plain = html.replace(/<\/(p|h[1-6]|li|div)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+      try {
+          if (typeof ClipboardItem === 'undefined') throw new Error('no ClipboardItem');
+          await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([plain], { type: "text/plain" }) })]);
+          addToast(okMessage, "success");
+      } catch {
+          try { await navigator.clipboard.writeText(plain); addToast("Copied Text Only", "info"); }
+          catch { addToast("Copy failed. Your browser blocked clipboard access.", "error"); }
+      }
+  };
+
+  const copyChapter = () => {
+      if (!editor || !activeItem) return;
+      const heading = type === 'chapter' ? `<h1>${escapeHtml(currentTitle)}</h1>` : '';
+      writeClipboard(heading + editor.getHTML(), "Section Copied!");
   };
 
   const copyAllContent = () => {
-      let text = `<html><head><meta charset="utf-8"><style>${BOOK_THEMES[selectedTheme].css} body { font-family: 'Times New Roman', serif; } h1, h2 { font-weight: bold; }</style></head><body><h1 style="text-align:center">${metadata.title}</h1><p style="text-align:center">by ${metadata.author}</p><hr/>`;
+      handleBlur();
+      let text = `<html><head><meta charset="utf-8"><style>${BOOK_THEMES[selectedTheme].css} h1, h2 { font-weight: bold; }</style></head><body>`;
       safeFront.filter(x=>x.enabled).forEach(x => text += `<div style="page-break-after:always">${x.content}</div><hr/>`);
-      safeChapters.forEach(c => { text += `<h2>${c.title}</h2>${c.content}<hr/>`; });
+      safeChapters.forEach(c => { text += `<h1>${escapeHtml(c.title)}</h1>${c.content}<hr/>`; });
       safeBack.filter(x=>x.enabled).forEach(x => text += `<div style="page-break-before:always">${x.content}</div>`);
       text += `</body></html>`;
-      try { const blobHtml = new Blob([text], { type: "text/html" }); const blobText = new Blob([text.replace(/<[^>]+>/g, '\n')], { type: "text/plain" }); const item = new ClipboardItem({ "text/html": blobHtml, "text/plain": blobText }); navigator.clipboard.write([item]).then(() => addToast("Full Book Copied (Rich Text)!", "success")); } catch (e) { navigator.clipboard.writeText(text.replace(/<[^>]+>/g, '\n')).then(() => addToast("Copied Text Only", "info")); }
+      writeClipboard(text, "Full Book Copied (Rich Text)!");
   };
 
   const navigateTo = (item: any) => { handleBlur(); setActiveId(item.id); };
@@ -522,7 +474,7 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
   const handleChatInsert = (text: string) => {
       if(editor) {
           editor.chain().focus().insertContent(text).run();
-          updateContent(activeId!, editor.getHTML(), type);
+          if (activeId) updateContent(activeId, editor.getHTML(), type);
       }
   };
 
@@ -532,11 +484,11 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
               <div className="w-full md:w-64 bg-white border-r border-slate-100 flex flex-col h-1/4 md:h-full shrink-0 overflow-hidden z-30 relative">
                   <div className="p-4 border-b border-slate-100 font-bold text-forest uppercase tracking-widest text-xs flex justify-between"><span>Contents</span></div>
                   <div className="flex-1 overflow-y-auto p-2 space-y-1">
-                      {safeFront.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${activeId===x.id ? 'bg-forest text-white' : 'text-gray-500'}`}>{x.label}</button>)}
+                      {safeFront.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${sameId(activeId, x.id) ? 'bg-forest text-white' : 'text-gray-500'}`}>{x.label}</button>)}
                       <div className="border-t my-2"></div>
-                      {safeChapters.map((c,i) => <button key={c.id} onClick={()=>{handleBlur(); setActiveId(c.id);}} className={`w-full text-left px-3 py-2 text-sm font-serif truncate rounded ${activeId===c.id ? 'bg-orange text-white' : 'text-forest'}`}>{c.title}</button>)}
+                      {safeChapters.map((c,i) => <button key={c.id} onClick={()=>{handleBlur(); setActiveId(c.id);}} className={`w-full text-left px-3 py-2 text-sm font-serif truncate rounded ${sameId(activeId, c.id) ? 'bg-orange text-white' : 'text-forest'}`}>{c.title}</button>)}
                       <div className="border-t my-2"></div>
-                      {safeBack.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${activeId===x.id ? 'bg-forest text-white' : 'text-gray-500'}`}>{x.label}</button>)}
+                      {safeBack.filter(x=>x.enabled).map(x => <button key={x.id} onClick={()=>{handleBlur(); setActiveId(x.id);}} className={`w-full text-left px-3 py-2 text-xs font-bold uppercase rounded ${sameId(activeId, x.id) ? 'bg-forest text-white' : 'text-gray-500'}`}>{x.label}</button>)}
                   </div>
                   
                   <div className="p-4 bg-gray-50 border-t border-slate-200 space-y-2">
@@ -551,8 +503,8 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
                       </select>
                       
                       <div className="grid grid-cols-1 gap-2 mt-2">
-                          <button onClick={exportRealWord} className="py-2 bg-blue-600 text-white border border-blue-700 rounded text-[10px] font-bold uppercase hover:bg-blue-500 transition-all flex items-center justify-center gap-2">
-                              <i className="ph-bold ph-file-doc"></i> Export KDP Docx
+                          <button onClick={exportRealWord} disabled={isExporting} className="disabled:opacity-60 py-2 bg-blue-600 text-white border border-blue-700 rounded text-[10px] font-bold uppercase hover:bg-blue-500 transition-all flex items-center justify-center gap-2">
+                              <i className="ph-bold ph-file-doc"></i> {isExporting ? 'Exporting...' : 'Export KDP Docx'}
                           </button>
                       </div>
 
@@ -573,7 +525,9 @@ const EditorView: React.FC<EditorViewProps> = ({ chapters, updateContent, update
                     <div className="w-full flex-none flex justify-center p-4 z-[100] shrink-0 bg-gray-100 border-b border-gray-200 shadow-md relative min-h-[80px]">
                         <EditorToolbar 
                             editor={editor}
-                            onCopyChapter={() => {}} 
+                            onCopyChapter={copyChapter}
+                            saveState={saveState}
+                            liveWordCount={countWords(editor ? editor.getHTML() : currentContent)}
                             wordCount={wordCount}
                             setWordCount={(val) => setWordCount(Math.min(maxWordsLimit, val))}
                             onRewrite={handleRewrite}

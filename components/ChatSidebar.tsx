@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useToast, useAlert } from '../contexts';
-import { generateChatResponse } from '../services/aiService';
+import { generateChatResponse, describeAIError } from '../services/aiService';
 
 interface ChatMessage {
     role: 'user' | 'model';
@@ -66,10 +66,10 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, currentConte
                 );
                 setMessages(prev => [...prev, { role: 'model', text: "[System] Quota Exceeded." }]);
             } else if (error.message === "INVALID_API_KEY" || error.message === "API_KEY_MISSING") {
-                showAlert("Configuration Error", "The environment API Key is missing or incorrect.", "error", settingsAction);
+                showAlert("Configuration Error", "Your Gemini API key is missing or incorrect. Add it in Settings.", "error", settingsAction);
                 setMessages(prev => [...prev, { role: 'model', text: "[System] Invalid API Key." }]);
             } else {
-                addToast("Chat Error: " + error.message, "error");
+                addToast("Chat Error: " + describeAIError(error), "error");
                 setMessages(prev => [...prev, { role: 'model', text: "Sorry, I encountered an error. Please try again." }]);
             }
         } finally {

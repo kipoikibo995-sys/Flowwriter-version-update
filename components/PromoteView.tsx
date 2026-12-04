@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { useToast, useJob, useAlert } from '../contexts';
-import { generateAIContent } from '../services/aiService';
+import { generateAIContent, describeAIError } from '../services/aiService';
 import { useBigData } from '../utils';
 import { Type } from '@google/genai';
 import LoadingOverlay from './LoadingOverlay';
@@ -90,9 +90,9 @@ const PromoteView: React.FC<PromoteViewProps> = ({ strategy, metadata, model, se
                   settingsAction
               );
           } else if (e.message === "INVALID_API_KEY" || e.message === "API_KEY_MISSING") {
-              showAlert("Configuration Error", "The environment API Key is missing or incorrect.", "error", settingsAction);
+              showAlert("Configuration Error", "Your Gemini API key is missing or incorrect. Add it in Settings.", "error", settingsAction);
           } else {
-              addToast("Error: " + e.message, "error");
+              addToast("Error: " + describeAIError(e), "error");
           }
       } finally {
           endJob(jobId);

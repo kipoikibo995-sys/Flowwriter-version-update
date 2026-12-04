@@ -1,15 +1,16 @@
 import React, { useState, useRef } from 'react';
 
 interface WelcomeScreenProps {
-  onNewProject: (name: string) => void;
+  onNewProject: (name: string, author?: string) => void;
   onLoadProject: (file: File) => void;
 }
 
 const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onNewProject, onLoadProject }) => {
   const [name, setName] = useState("");
+  const [author, setAuthor] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const handleCreate = () => { if(!name.trim()) return; onNewProject(name); };
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => { const file = e.target.files?.[0]; if(file) onLoadProject(file); };
+  const handleCreate = () => { if(!name.trim()) return; onNewProject(name.trim(), author.trim()); };
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => { const file = e.target.files?.[0]; if(file) onLoadProject(file); e.target.value = ''; };
   return (
       <div className="flex-1 flex items-center justify-center p-6 bg-canvas relative overflow-hidden">
           {/* Background Blobs (Reverted to Original) */}
@@ -48,6 +49,13 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onNewProject, onLoadProje
                         className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-orange/20 focus:bg-white rounded-2xl outline-none font-serif text-lg text-forest transition-all shadow-inner placeholder-gray-400" 
                         onKeyDown={e => e.key === 'Enter' && handleCreate()} 
                       />
+                      <input 
+                        value={author} 
+                        onChange={e => setAuthor(e.target.value)} 
+                        placeholder="Author name (optional)" 
+                        className="w-full px-6 py-3 bg-gray-50 border-2 border-transparent focus:border-orange/20 focus:bg-white rounded-2xl outline-none text-sm text-forest transition-all shadow-inner placeholder-gray-400" 
+                        onKeyDown={e => e.key === 'Enter' && handleCreate()} 
+                      />
                       <button 
                         onClick={handleCreate} 
                         disabled={!name.trim()} 
@@ -69,7 +77,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onNewProject, onLoadProje
           </div>
           
           <div className="absolute bottom-8 text-forest/20 text-[10px] uppercase tracking-widest font-bold">
-             v11.7 Stable &bull; Intelligent Authoring
+             v12.0 &bull; Intelligent Authoring
           </div>
       </div>
   );

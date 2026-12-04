@@ -12,9 +12,11 @@ interface EditorToolbarProps {
   maxWordsLimit: number;
   isChatOpen: boolean;
   toggleChat: () => void;
+  saveState: 'saved' | 'saving';
+  liveWordCount: number;
 }
 
-const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onCopyChapter, wordCount, setWordCount, onRewrite, isZenMode, toggleZenMode, maxWordsLimit, isChatOpen, toggleChat }) => {
+const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onCopyChapter, wordCount, setWordCount, onRewrite, isZenMode, toggleZenMode, maxWordsLimit, isChatOpen, toggleChat, saveState, liveWordCount }) => {
   // Always render to prevent layout shift. Check if editor is ready.
   // [CRITICAL FIX] Ensure editor.view exists to avoid "view is not available" error during initialization
   const isReady = !!editor && !editor.isDestroyed && !!editor.view;
@@ -108,8 +110,12 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onCopyChapter, wo
               </button>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-              <div className="hidden md:flex text-[10px] uppercase font-bold text-gray-400 items-center gap-1 animate-pulse">
-                  <i className="ph-fill ph-floppy-disk text-success"></i> Autosaved
+              <div className="hidden md:flex text-[10px] uppercase font-bold text-gray-400 items-center gap-1 whitespace-nowrap" title="Words in this section">
+                  {liveWordCount.toLocaleString()} words
+              </div>
+              <div className="h-4 w-px bg-gray-200 hidden md:block"></div>
+              <div className={`hidden md:flex text-[10px] uppercase font-bold text-gray-400 items-center gap-1 ${saveState === 'saving' ? 'animate-pulse' : ''}`}>
+                  <i className={`ph-fill ph-floppy-disk ${saveState === 'saving' ? 'text-orange' : 'text-success'}`}></i> {saveState === 'saving' ? 'Saving...' : 'Saved'}
               </div>
               <div className="h-4 w-px bg-gray-200 hidden md:block"></div>
               
@@ -126,7 +132,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onCopyChapter, wo
               </div>
               
               <button onClick={toggleChat} className={`w-8 h-8 rounded transition-all flex items-center justify-center ${isChatOpen ? 'bg-forest text-white shadow' : 'hover:bg-white hover:text-orange text-forest/60'}`} title="Toggle AI Chat">
-                  <i className={`ph-bold ${isChatOpen ? 'ph-chats-filled' : 'ph-chats'}`}></i>
+                  <i className={`ph-bold ${'ph-chats'}`}></i>
               </button>
               
               <button onClick={onCopyChapter} className="text-xs font-bold uppercase text-orange hover:bg-orange/10 px-3 py-1.5 rounded transition-all flex items-center">

@@ -1,3 +1,13 @@
+export const DEFAULT_MODEL = "gemini-3-flash-preview";
+
+// Suggestions only; any model id your API key can access may be typed in Settings.
+export const MODEL_SUGGESTIONS = [
+  "gemini-3-flash-preview",
+  "gemini-3-pro-preview",
+  "gemini-2.5-flash",
+  "gemini-2.5-pro",
+];
+
 
 export const PLAN_LIMITS = {
   KEYS: {

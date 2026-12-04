@@ -55,11 +55,3 @@ export interface Job {
   progress: number;
 }
 
-declare global {
-  interface Window {
-    idbKeyval: any;
-    htmlDocx: any;
-    saveAs: any;
-    pdfjsLib: any;
-  }
-}

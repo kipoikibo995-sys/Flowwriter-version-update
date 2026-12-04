@@ -1,7 +1,7 @@
 
 import React, { useRef } from 'react';
 import { useToast, useJob, useAlert } from '../contexts';
-import { generateAIContent } from '../services/aiService';
+import { generateAIContent, describeAIError } from '../services/aiService';
 import { Type } from '@google/genai';
 import LoadingOverlay from './LoadingOverlay';
 import { HOT_NICHES } from '../constants';
@@ -91,11 +91,11 @@ const StrategyView: React.FC<StrategyViewProps> = ({ strategy, setStrategy, stra
                   "error"
               );
           } else if (e.message === "INVALID_API_KEY" || e.message === "API_KEY_MISSING") {
-              showAlert("Configuration Error", "The environment API Key is missing or incorrect.", "error", [{ label: "Settings", onClick: () => setActiveTab('settings'), primary: true }]);
+              showAlert("Configuration Error", "Your Gemini API key is missing or incorrect. Add it in Settings.", "error", [{ label: "Settings", onClick: () => setActiveTab('settings'), primary: true }]);
           } else if (e.message === "NETWORK_ERROR") {
               showAlert("Connection Failed", "Could not connect to Google AI. Please check your internet connection.", "error");
           } else {
-              addToast("AI Error: " + (e.message || "Unknown error"), "error");
+              addToast("AI Error: " + describeAIError(e), "error");
           }
       } finally { 
           clearInterval(progressInterval.current);
